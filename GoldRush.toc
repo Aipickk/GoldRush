@@ -4,7 +4,7 @@
 ## Notes: Gold per hour of your farming session, the best farm spots for your level ranked with your own auction prices, and item prices in tooltips.
 ## Notes-frFR: Or par heure de ta session de farm, les meilleurs endroits de farm pour ton niveau classés avec tes prix de l'hôtel des ventes, et le prix des objets dans l'infobulle.
 ## Author: Aipickk
-## Version: 1.0.0
+## Version: 1.1.0
 ## Category: Miscellaneous
 ## Category-frFR: Divers
 ## IconTexture: Interface\AddOns\GoldRush\Media\Logo
@@ -20,5 +20,6 @@ Prices.lua
 Tracker.lua
 Spots.lua
 Tooltip.lua
+Theme.lua
 UI.lua
 Options.lua

@@ -43,6 +43,10 @@ For each monster, Gold Rush knows its loot as recorded on Wowhead Forever on 30 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
 - Gold Rush has its own page in the game menu: Options > AddOns > Gold Rush, with the counter, the tooltip prices and the pause while away.
 
+## Fonts
+
+The window uses Cinzel and Inter, under the SIL Open Font License (license files in Media/Fonts).
+
 ---
 
 # Ruée vers l'or
@@ -89,3 +93,7 @@ Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever 
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
 - Ruée vers l'or a sa propre page dans le menu du jeu : Options > AddOns > Ruée vers l'or, avec le compteur, les prix dans l'infobulle et la pause pendant l'absence.
+
+## Polices
+
+La fenêtre utilise Cinzel et Inter, sous licence SIL Open Font License (fichiers de licence dans Media/Fonts).

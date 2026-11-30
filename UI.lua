@@ -39,6 +39,9 @@ local C = {
     tabOff     = { 0.08, 0.06, 0.04, 1 },
     rowHover   = { 0.25, 0.19, 0.09, 0.6 },
 }
+for key, value in pairs(ns.THEME.colors) do
+    C[key] = value
+end
 
 local frame, counter, scanButton
 local ui = { pages = {} }
@@ -61,6 +64,7 @@ end
 
 local function Text(parent, font, color, wrapWidth)
     local t = parent:CreateFontString(nil, "OVERLAY", font)
+    ns.ThemeFont(t, font)
     t:SetJustifyH("LEFT")
     t:SetTextColor(unpack(color or C.text))
     if wrapWidth then
@@ -215,6 +219,7 @@ local function BuildShell()
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     Paint(frame, C.bg, C.border)
+    ns.ThemeDecorate(frame)
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")

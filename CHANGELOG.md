@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- New look, "Treasure": treasure-chest brown with a gold border and glow, so the window can be recognised at a glance.
+- New fonts: Cinzel for titles and Inter for text (SIL Open Font License, in Media\Fonts). If the game can't load them, it keeps its own font.
+
 ## 1.0.0
 
 - First release for WoW Forever (interface 16001).
@@ -14,6 +19,11 @@
 ---
 
 # Journal des modifications
+
+## 1.1.0
+
+- Nouvelle apparence, « Trésor » : brun de coffre au trésor avec une bordure et une lueur dorées, pour reconnaître la fenêtre au premier coup d'œil.
+- Nouvelles polices : Cinzel pour les titres et Inter pour le texte (licence SIL Open Font License, dans Media\Fonts). Si le jeu ne peut pas les charger, il garde sa propre police.
 
 ## 1.0.0
 

@@ -1,0 +1,95 @@
+local addonName, ns = ...
+
+----------------------------------------------------------------------
+-- Look of the window: "Trésor".
+--
+-- Colours, the window art (Media\Art: background; Media\Frame: border
+-- and ornaments) and two bundled fonts (SIL Open Font License, see
+-- Media\Fonts). If a font can't be loaded, the game's font is kept.
+----------------------------------------------------------------------
+
+local MEDIA = "Interface\\AddOns\\" .. addonName .. "\\Media\\"
+
+ns.THEME = {
+    name = "Trésor",
+    art = MEDIA .. "Art",
+    frame = MEDIA .. "Frame",
+    titleFont = MEDIA .. "Fonts\\Cinzel-Bold.ttf",
+    bodyFont = MEDIA .. "Fonts\\Inter-Regular.ttf",
+    titleScale = 1.0,
+    bodyScale = 0.95,
+    colors = {
+        bg = { 0.106, 0.071, 0.035, 1.0 },
+        border = { 0.851, 0.651, 0.212, 1.0 },
+        header = { 0.18, 0.122, 0.059, 0 },
+        card = { 1.0, 0.824, 0.29, 0.06 },
+        cardBorder = { 0.353, 0.251, 0.094, 1.0 },
+        banner = { 1.0, 0.824, 0.29, 0.12 },
+        gold = { 1.0, 0.824, 0.29, 1.0 },
+        sand = { 1.0, 0.824, 0.29, 1.0 },
+        text = { 1.0, 0.953, 0.839, 1.0 },
+        muted = { 0.788, 0.671, 0.478, 1.0 },
+        green = { 0.498, 0.827, 0.42, 1.0 },
+        red = { 0.941, 0.478, 0.384, 1.0 },
+        barBg = { 0.071, 0.047, 0.02, 1.0 },
+        skillBar = { 1.0, 0.824, 0.29, 1.0 },
+        goalBar = { 1.0, 0.824, 0.29, 1.0 },
+        goalDone = { 0.498, 0.827, 0.42, 1.0 },
+        tabOn = { 0.29, 0.204, 0.078, 1.0 },
+        tabOff = { 0.0, 0.0, 0.0, 0.3 },
+        rowHover = { 1.0, 0.824, 0.29, 0.12 },
+    },
+}
+
+-- Game font objects that become the title font; every other one
+-- becomes the body font. Sizes follow the game's font objects.
+local TITLE = {
+    GameFontNormalHuge = true, GameFontNormalLarge = true, GameFontHighlightLarge = true,
+    GameFontNormal = true, GameFontNormalSmall = true,
+}
+
+function ns.ThemeFont(fs, template)
+    if not (fs and fs.GetFont and fs.SetFont) then
+        return
+    end
+    local _, size, flags = fs:GetFont()
+    if not size then
+        return
+    end
+    local theme = ns.THEME
+    local isTitle = TITLE[template]
+    local path = isTitle and theme.titleFont or theme.bodyFont
+    local scale = isTitle and theme.titleScale or theme.bodyScale
+    local ok, done = pcall(fs.SetFont, fs, path, math.floor(size * scale + 0.5), flags or "")
+    if not ok or done == false then
+        if template then
+            fs:SetFontObject(template)
+        end
+    end
+end
+
+local decorated = setmetatable({}, { __mode = "k" })
+
+-- Puts the window art behind the content and the border over it.
+function ns.ThemeDecorate(frame)
+    if not frame or decorated[frame] then
+        return
+    end
+    decorated[frame] = true
+    if frame.SetBackdropColor then
+        frame:SetBackdropColor(0, 0, 0, 0)
+        frame:SetBackdropBorderColor(0, 0, 0, 0)
+    end
+    local art = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+    art:SetAllPoints()
+    art:SetTexture(ns.THEME.art)
+    local holder = CreateFrame("Frame", nil, frame)
+    holder:SetAllPoints()
+    holder:SetFrameLevel((frame:GetFrameLevel() or 1) + 40)
+    if holder.EnableMouse then
+        holder:EnableMouse(false)
+    end
+    local border = holder:CreateTexture(nil, "OVERLAY")
+    border:SetAllPoints()
+    border:SetTexture(ns.THEME.frame)
+end
