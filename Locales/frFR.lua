@@ -172,3 +172,6 @@ L["OPT_TOOLTIP"] = "Afficher les prix de l'HV et des marchands dans l'infobulle 
 L["OPT_AUTOPAUSE"] = "Mettre la session en pause quand je suis absent (/afk)"
 L["RESET_DONE"] = "Fenêtre et compteur remis à leur place."
 L["HELP"] = "Commandes : /gr (afficher ou cacher la fenêtre), /gr endroits (endroits de farm), /gr recolte (récolte), /gr pause (mettre en pause ou reprendre la session), /gr nouvelle (nouvelle session), /gr compteur (afficher ou cacher le compteur), /gr reset (replacer la fenêtre et le compteur), /gr minicarte (afficher ou cacher le bouton de la minicarte)."
+
+-- Mise en forme de la fenêtre (1.2.0)
+L["PER_HOUR_CAPS"] = "Or par heure"

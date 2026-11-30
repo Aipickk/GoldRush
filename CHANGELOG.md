@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- New layout: gold per hour in large gold, silver and copper figures inside a vault, with the session's state and time in a small badge.
+- Pause and New session are now two large buttons, followed by coins, loot and total on one line, then the best loot list.
+- The three tabs are now round coin buttons along the bottom of the window; the price status sits just above them.
+
 ## 1.1.0
 
 - New look, "Treasure": treasure-chest brown with a gold border and glow, so the window can be recognised at a glance.
@@ -19,6 +25,12 @@
 ---
 
 # Journal des modifications
+
+## 1.2.0
+
+- Nouvelle mise en forme : l'or par heure en grands chiffres d'or, d'argent et de cuivre dans un coffre, avec l'état et la durée de la session dans une petite pastille.
+- Pause et Nouvelle session deviennent deux grands boutons, suivis des pièces, du butin et du total sur une ligne, puis de la liste du meilleur butin.
+- Les trois onglets sont maintenant des boutons ronds en forme de pièce en bas de la fenêtre ; l'état des prix est juste au-dessus.
 
 ## 1.1.0
 

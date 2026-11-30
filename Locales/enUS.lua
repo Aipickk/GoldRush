@@ -171,3 +171,6 @@ L["OPT_TOOLTIP"] = "Show auction and merchant prices in item tooltips"
 L["OPT_AUTOPAUSE"] = "Pause the session while I'm away (/afk)"
 L["RESET_DONE"] = "Window and counter moved back to their places."
 L["HELP"] = "Commands: /gr (show or hide the window), /gr spots (farm spots), /gr gather (gathering), /gr pause (pause or resume the session), /gr new (new session), /gr counter (show or hide the counter), /gr reset (move the window and the counter back), /gr minimap (show or hide the minimap button)."
+
+-- Window layout (1.2.0)
+L["PER_HOUR_CAPS"] = "Gold per hour"

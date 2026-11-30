@@ -118,7 +118,7 @@ end
 
 -- A scrolling list of rows made on demand by build(row).
 local function ScrollList(parent, rowHeight, build)
-    local box = Box(parent, C.card, C.cardBorder)
+    local box = Box(parent, { 0, 0, 0, 0.18 }, { 0, 0, 0, 0 })
     local scroll = CreateFrame("ScrollFrame", nil, box)
     scroll:SetPoint("TOPLEFT", 4, -4)
     scroll:SetPoint("BOTTOMRIGHT", -4, 4)
@@ -144,6 +144,11 @@ local function ScrollList(parent, rowHeight, build)
             row.hover:SetAllPoints()
             row.hover:SetColorTexture(unpack(C.rowHover))
             row.hover:Hide()
+            row.rule = row:CreateTexture(nil, "BORDER")
+            row.rule:SetColorTexture(C.cardBorder[1], C.cardBorder[2], C.cardBorder[3], 0.6)
+            row.rule:SetHeight(1)
+            row.rule:SetPoint("BOTTOMLEFT", 4, 0)
+            row.rule:SetPoint("BOTTOMRIGHT", -4, 0)
             build(row)
             self.rows[i] = row
         end
@@ -212,6 +217,13 @@ end
 ----------------------------------------------------------------------
 
 local TABS = { "session", "spots", "gather" }
+local TABBAR = 52
+local SHAPES = "Interface\\AddOns\\GoldRush\\Media\\Shapes\\"
+local TAB_ICONS = {
+    session = "Interface\\Icons\\INV_Misc_Coin_01",
+    spots = "Interface\\Icons\\INV_Misc_Map_01",
+    gather = "Interface\\Icons\\INV_Misc_Herb_07",
+}
 
 local function BuildShell()
     frame = CreateFrame("Frame", "GoldRushFrame", UIParent, "BackdropTemplate")
@@ -243,46 +255,77 @@ local function BuildShell()
     line:SetColorTexture(unpack(C.border))
 
     local logo = header:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(42, 42)
-    logo:SetPoint("LEFT", 10, 0)
+    logo:SetSize(30, 30)
+    logo:SetPoint("LEFT", 16, 0)
     logo:SetTexture(LOGO)
 
     local title = Text(header, "GameFontNormalLarge", C.gold)
-    title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 10, -4)
+    title:SetPoint("LEFT", logo, "RIGHT", 10, 1)
     title:SetText(L["TITLE"])
-    local subtitle = Text(header, "GameFontHighlightSmall", C.muted)
-    subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-    subtitle:SetText(L["SUBTITLE"])
 
     local close = CreateFrame("Button", nil, header, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", 2, 2)
+    close:SetPoint("RIGHT", -8, 0)
+    close:SetScale(0.85)
     close:SetScript("OnClick", function()
         frame:Hide()
     end)
 
+    -- Coin tabs along the bottom: a round icon and its name.
+    local bar = CreateFrame("Frame", nil, frame)
+    bar:SetPoint("BOTTOMLEFT", 2, 2)
+    bar:SetPoint("BOTTOMRIGHT", -2, 2)
+    bar:SetHeight(TABBAR)
+    local barBg = bar:CreateTexture(nil, "BACKGROUND")
+    barBg:SetAllPoints()
+    barBg:SetColorTexture(0, 0, 0, 0.32)
+    local barLine = bar:CreateTexture(nil, "BORDER")
+    barLine:SetPoint("TOPLEFT")
+    barLine:SetPoint("TOPRIGHT")
+    barLine:SetHeight(1)
+    barLine:SetColorTexture(unpack(C.border))
+
     ui.tabs = {}
-    local tabWidth = (INNER - 6 * (#TABS - 1)) / #TABS
+    local tabWidth = (WIDTH - 4) / #TABS
     for i, key in ipairs(TABS) do
-        local tab = FlatButton(frame, tabWidth, 26, L["TAB_" .. key:upper()])
+        local tab = CreateFrame("Button", nil, bar)
+        tab:SetSize(tabWidth, TABBAR)
+        tab:SetPoint("TOPLEFT", (i - 1) * tabWidth, 0)
         tab.key = key
-        tab.underline = tab:CreateTexture(nil, "OVERLAY")
-        tab.underline:SetPoint("BOTTOMLEFT", 1, 1)
-        tab.underline:SetPoint("BOTTOMRIGHT", -1, 1)
-        tab.underline:SetHeight(2)
-        tab.underline:SetColorTexture(unpack(C.gold))
+        tab.coin = tab:CreateTexture(nil, "BACKGROUND", nil, 1)
+        tab.coin:SetTexture(SHAPES .. "Disc")
+        tab.coin:SetSize(32, 32)
+        tab.coin:SetPoint("LEFT", 16, 0)
+        tab.coin:SetVertexColor(unpack(C.gold))
+        tab.icon = tab:CreateTexture(nil, "ARTWORK")
+        tab.icon:SetSize(24, 24)
+        tab.icon:SetPoint("CENTER", tab.coin, "CENTER")
+        tab.icon:SetTexture(TAB_ICONS[key])
+        if tab.icon.SetMask then
+            tab.icon:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+        else
+            tab.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
+        tab.ring = tab:CreateTexture(nil, "OVERLAY")
+        tab.ring:SetTexture(SHAPES .. "RingThin")
+        tab.ring:SetSize(32, 32)
+        tab.ring:SetPoint("CENTER", tab.coin, "CENTER")
+        tab.label = Text(tab, "GameFontNormalSmall", C.muted)
+        tab.label:SetPoint("LEFT", tab.coin, "RIGHT", 8, 0)
+        tab.label:SetText(L["TAB_" .. key:upper()])
         tab:SetScript("OnClick", function(self)
             ns.SelectTab(self.key)
         end)
-        tab:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1 + (i - 1) * (tabWidth + 6), -10)
+        tab:SetScript("OnEnter", function(self) self.label:SetTextColor(unpack(C.text)) end)
+        tab:SetScript("OnLeave", function(self) self.label:SetTextColor(unpack(self.selected and C.gold or C.muted)) end)
         ui.tabs[key] = tab
     end
 
     ui.body = CreateFrame("Frame", nil, frame)
-    ui.body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1, -46)
-    ui.body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD + 30)
+    ui.body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1, -12)
+    ui.body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, TABBAR + 26)
 
     ui.footer = Text(frame, "GameFontDisableSmall", C.muted, INNER)
-    ui.footer:SetPoint("BOTTOM", 0, 8)
+    ui.footer:SetPoint("BOTTOM", bar, "TOP", 0, 7)
     ui.footer:SetJustifyH("CENTER")
 end
 
@@ -306,44 +349,164 @@ end
 -- Session page
 ----------------------------------------------------------------------
 
+local COIN_COLORS = {
+    g = { 1.00, 0.82, 0.29 }, s = { 0.82, 0.82, 0.86 }, c = { 0.88, 0.56, 0.35 },
+}
+
+-- Big gold / silver / copper digits, each followed by its coin.
+local function CoinAmount(parent)
+    local holder = CreateFrame("Frame", nil, parent)
+    holder:SetSize(10, 40)
+    holder.parts = {}
+    for _, unit in ipairs({ "g", "s", "c" }) do
+        local p = {}
+        p.text = Text(holder, "GameFontNormalHuge", COIN_COLORS[unit])
+        p.coin = holder:CreateTexture(nil, "ARTWORK")
+        p.coin:SetTexture(SHAPES .. "Disc")
+        p.coin:SetVertexColor(unpack(COIN_COLORS[unit]))
+        p.coin:SetSize(12, 12)
+        holder.parts[unit] = p
+    end
+    function holder:SetCopper(copper)
+        local values
+        if copper then
+            copper = math.max(0, math.floor(copper + 0.5))
+            values = { g = math.floor(copper / 10000), s = math.floor((copper % 10000) / 100), c = copper % 100 }
+        end
+        local width, prev = 0, nil
+        for _, unit in ipairs({ "g", "s", "c" }) do
+            local p = self.parts[unit]
+            local show = values and (unit ~= "g" or values.g > 0) and (unit ~= "c" or (values.g or 0) < 100)
+            if show then
+                p.text:SetText(unit == "g" and ns.Group(values[unit]) or string.format("%02d", values[unit]))
+                p.text:ClearAllPoints()
+                p.coin:ClearAllPoints()
+                if prev then
+                    p.text:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+                else
+                    p.text:SetPoint("LEFT", self, "LEFT", 0, 0)
+                end
+                p.coin:SetPoint("LEFT", p.text, "RIGHT", 3, -4)
+                p.text:Show()
+                p.coin:Show()
+                prev = p.coin
+                width = width + (p.text:GetStringWidth() or 30) + 3 + 12 + 6
+            else
+                p.text:Hide()
+                p.coin:Hide()
+            end
+        end
+        if not values then
+            local p = self.parts.g
+            p.text:SetText("-")
+            p.text:ClearAllPoints()
+            p.text:SetPoint("LEFT", self, "LEFT", 0, 0)
+            p.text:Show()
+            width = 20
+        end
+        self:SetWidth(math.max(10, width - 6))
+    end
+    return holder
+end
+
+local function BigButton(parent, width, label, draw)
+    local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    b:SetSize(width, 62)
+    Paint(b, { 0, 0, 0, 0.28 }, C.border)
+    b.glyph = CreateFrame("Frame", nil, b)
+    b.glyph:SetSize(22, 22)
+    b.glyph:SetPoint("TOP", 0, -10)
+    draw(b.glyph)
+    b.label = Text(b, "GameFontHighlight", C.text)
+    b.label:SetPoint("BOTTOM", 0, 9)
+    b.label:SetText(label)
+    b:SetScript("OnEnter", function(self) self:SetBackdropColor(C.gold[1], C.gold[2], C.gold[3], 0.14) end)
+    b:SetScript("OnLeave", function(self) self:SetBackdropColor(0, 0, 0, 0.28) end)
+    return b
+end
+
+local function DrawPause(g)
+    for _, x in ipairs({ 5, 13 }) do
+        local t = g:CreateTexture(nil, "ARTWORK")
+        t:SetColorTexture(unpack(C.gold))
+        t:SetSize(4, 18)
+        t:SetPoint("TOPLEFT", x, -2)
+    end
+end
+
+local function DrawNew(g)
+    local ring = g:CreateTexture(nil, "ARTWORK")
+    ring:SetTexture(SHAPES .. "RingThin")
+    ring:SetVertexColor(unpack(C.gold))
+    ring:SetAllPoints()
+    local dot = g:CreateTexture(nil, "OVERLAY")
+    dot:SetTexture(SHAPES .. "Disc")
+    dot:SetVertexColor(unpack(C.gold))
+    dot:SetSize(8, 8)
+    dot:SetPoint("CENTER")
+end
+
 local function BuildSessionPage()
     local page = CreateFrame("Frame", nil, ui.body)
     page:SetAllPoints()
 
-    page.big = Text(page, "GameFontNormalHuge", C.gold)
-    page.big:SetPoint("TOP", 0, -2)
-    page.big:SetJustifyH("CENTER")
-    page.bigLabel = Text(page, "GameFontHighlightSmall", C.muted)
-    page.bigLabel:SetPoint("TOP", page.big, "BOTTOM", 0, -2)
-    page.bigLabel:SetText(L["PER_HOUR"])
+    -- The vault: gold per hour in big coins.
+    local vault = Box(page, { C.gold[1], C.gold[2], C.gold[3], 0.08 }, C.border)
+    vault:SetPoint("TOPLEFT", 0, 0)
+    vault:SetSize(INNER, 112)
+    local shine = vault:CreateTexture(nil, "BORDER")
+    shine:SetTexture(SHAPES .. "Glow")
+    shine:SetVertexColor(C.gold[1], C.gold[2], C.gold[3], 0.18)
+    shine:SetSize(260, 130)
+    shine:SetPoint("TOP", 0, 30)
+    page.bigLabel = Text(vault, "GameFontHighlightSmall", C.muted)
+    page.bigLabel:SetPoint("TOP", 0, -10)
+    page.bigLabel:SetText(L["PER_HOUR_CAPS"])
+    page.amount = CoinAmount(vault)
+    page.amount:SetPoint("TOP", 0, -28)
 
-    page.state = Text(page, "GameFontHighlightSmall", C.text)
-    page.state:SetPoint("TOP", page.bigLabel, "BOTTOM", 0, -4)
+    local pill = Box(vault, { 0, 0, 0, 0.35 }, { 0, 0, 0, 0 })
+    pill:SetHeight(20)
+    pill:SetPoint("BOTTOM", 0, 10)
+    pill.dot = pill:CreateTexture(nil, "ARTWORK")
+    pill.dot:SetTexture(SHAPES .. "Disc")
+    pill.dot:SetSize(8, 8)
+    pill.dot:SetPoint("LEFT", 9, 0)
+    pill.text = Text(pill, "GameFontHighlightSmall", C.text)
+    pill.text:SetPoint("LEFT", pill.dot, "RIGHT", 6, 0)
+    page.pill = pill
 
-    local card = Box(page, C.card, C.cardBorder)
-    card:SetPoint("TOPLEFT", 0, -70)
-    card:SetSize(INNER, 4 * 20 + 14)
-    page.lines = {}
-    for i = 1, 4 do
-        local l = StatLine(card, INNER - 20)
-        l:SetPoint("TOPLEFT", 10, -7 - (i - 1) * 20)
-        page.lines[i] = l
-    end
-
-    local half = (INNER - 6) / 2
-    page.pause = FlatButton(page, half, 24, L["PAUSE"])
-    page.pause:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 0, -8)
+    -- Two big buttons.
+    local half = (INNER - 10) / 2
+    page.pause = BigButton(page, half, L["PAUSE"], DrawPause)
+    page.pause:SetPoint("TOPLEFT", vault, "BOTTOMLEFT", 0, -10)
     page.pause:SetScript("OnClick", function()
         ns.TogglePause()
     end)
-    page.new = FlatButton(page, half, 24, L["NEW_SESSION"])
-    page.new:SetPoint("TOPRIGHT", card, "BOTTOMRIGHT", 0, -8)
+    page.new = BigButton(page, half, L["NEW_SESSION"], DrawNew)
+    page.new:SetPoint("TOPRIGHT", vault, "BOTTOMRIGHT", 0, -10)
     page.new:SetScript("OnClick", function()
         ns.ResetSession()
     end)
 
+    -- Coins and loot of the session on one line.
+    page.split = {}
+    local third = INNER / 3
+    for i = 1, 3 do
+        local f = CreateFrame("Frame", nil, page)
+        f:SetSize(third, 32)
+        f:SetPoint("TOPLEFT", page.pause, "BOTTOMLEFT", (i - 1) * third, -10)
+        f.label = Text(f, "GameFontHighlightSmall", C.muted)
+        f.label:SetPoint("TOP", 0, 0)
+        f.label:SetJustifyH("CENTER")
+        f.value = Text(f, "GameFontHighlight", C.text)
+        f.value:SetPoint("TOP", f.label, "BOTTOM", 0, -3)
+        f.value:SetJustifyH("CENTER")
+        page.split[i] = f
+    end
+
     page.lootTitle = Text(page, "GameFontNormal", C.gold)
-    page.lootTitle:SetPoint("TOPLEFT", page.pause, "BOTTOMLEFT", 0, -12)
+    page.lootTitle:SetPoint("TOPLEFT", page.pause, "BOTTOMLEFT", 0, -54)
     page.lootTitle:SetText(L["BEST_LOOT"])
 
     page.list = ScrollList(page, 22, function(row)
@@ -379,18 +542,29 @@ local function RefreshSessionPage(page)
     local s = ns.char.session
     local total, coins, items = ns.SessionValue()
     local perHour = ns.PerHour()
-    page.big:SetText(perHour and ns.Money(perHour, true) or "-")
+    page.amount:SetCopper(perHour)
+    local state, color
     if s.paused then
-        page.state:SetText("|cffff7766" .. (s.autoPaused and L["STATE_AFK"] or L["STATE_PAUSED"]) .. "|r")
+        state = s.autoPaused and L["STATE_AFK"] or L["STATE_PAUSED"]
+        color = C.red
         page.pause.label:SetText(L["RESUME"])
     else
-        page.state:SetText(perHour and L["STATE_RUNNING"] or L["STATE_WARMUP"])
+        state = perHour and L["STATE_RUNNING"] or L["STATE_WARMUP"]
+        color = perHour and C.green or C.gold
         page.pause.label:SetText(L["PAUSE"])
     end
-    SetLine(page.lines[1], L["LINE_TIME"], ns.Duration(s.active))
-    SetLine(page.lines[2], L["LINE_COINS"], ns.Money(coins))
-    SetLine(page.lines[3], L["LINE_ITEMS"], ns.Money(items))
-    SetLine(page.lines[4], L["LINE_TOTAL"], ns.Money(total))
+    page.pill.text:SetText(state .. "  ·  " .. ns.Duration(s.active))
+    page.pill.text:SetTextColor(unpack(color))
+    page.pill.dot:SetVertexColor(color[1], color[2], color[3], 1)
+    page.pill:SetWidth((page.pill.text:GetStringWidth() or 120) + 30)
+
+    local sp = page.split
+    sp[1].label:SetText(L["LINE_COINS"])
+    sp[1].value:SetText(ns.Money(coins))
+    sp[2].label:SetText(L["LINE_ITEMS"])
+    sp[2].value:SetText(ns.Money(items))
+    sp[3].label:SetText(L["LINE_TOTAL"])
+    sp[3].value:SetText(ns.Money(total))
 
     local list = ns.SessionItems()
     local shown = math.min(#list, 60)
@@ -770,8 +944,11 @@ function ns.SelectTab(key)
     for k, tab in pairs(ui.tabs) do
         local on = (k == key)
         tab.selected = on
-        tab:SetBackdropColor(unpack(on and C.tabOn or C.tabOff))
-        tab.underline:SetShown(on)
+        tab.coin:SetShown(on)
+        tab.ring:SetVertexColor(unpack(on and C.gold or C.cardBorder))
+        tab.icon:SetDesaturated(not on)
+        tab.icon:SetAlpha(on and 1 or 0.7)
+        tab.label:SetTextColor(unpack(on and C.gold or C.muted))
         ui.pages[k]:SetShown(on)
     end
     ns.Refresh()
