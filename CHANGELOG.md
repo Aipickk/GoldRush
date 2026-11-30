@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- The window now sits above the game's unit frames and other buttons, which no longer show through it.
+
 ## 1.2.1
 
 - Fix: the last place of the Places list no longer hides behind the auction price line at the bottom; every list now ends above it.
@@ -30,6 +34,10 @@
 ---
 
 # Journal des modifications
+
+## 1.2.2
+
+- La fenêtre passe au-dessus des cadres de personnage du jeu et des autres boutons, qui ne s'affichent plus par-dessus.
 
 ## 1.2.1
 
