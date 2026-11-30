@@ -194,6 +194,23 @@ end
 
 function ns.ZoneName(areaID)
     local name = C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(areaID)
+    if type(name) == "table" then
+        name = name.name
+    end
+    -- Some zone names come from the game as "Name (English name)": keep
+    -- the player's language only.
+    if type(name) == "string" then
+        local locale = GetLocale and GetLocale() or "enUS"
+        if locale ~= "enUS" and locale ~= "enGB" then
+            local base, inner = name:match("^(.-)%s*%(([%a%s'%-]+)%)$")
+            if base and base ~= "" and inner and not inner:find("[\128-\255]") then
+                name = base
+            end
+        end
+        if locale == "frFR" and name == "Thunder Bluff" then
+            name = "Les Pitons-du-Tonnerre"
+        end
+    end
     return name or (ns.ZONES and ns.ZONES[areaID]) or tostring(areaID)
 end
 

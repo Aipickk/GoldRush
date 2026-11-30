@@ -320,12 +320,14 @@ local function BuildShell()
         ui.tabs[key] = tab
     end
 
-    ui.body = CreateFrame("Frame", nil, frame)
-    ui.body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1, -12)
-    ui.body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, TABBAR + 26)
-
     ui.footer = Text(frame, "GameFontDisableSmall", C.muted, INNER)
     ui.footer:SetPoint("BOTTOM", bar, "TOP", 0, 7)
+
+    -- The pages end above the footer, whatever its number of lines.
+    ui.body = CreateFrame("Frame", nil, frame)
+    ui.body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1, -12)
+    ui.body:SetPoint("RIGHT", frame, "RIGHT", -PAD, 0)
+    ui.body:SetPoint("BOTTOM", ui.footer, "TOP", 0, 6)
     ui.footer:SetJustifyH("CENTER")
 end
 
@@ -598,7 +600,7 @@ local function SpotTooltip(row)
     end
     local spot = e.spot
     GameTooltip:AddLine(L["SPOT_" .. spot.key], 1, 0.82, 0)
-    GameTooltip:AddLine(ns.ZoneName(spot.zone) .. "  " .. string.format(L["LEVELS"], spot.min, spot.max), 1, 1, 1)
+    GameTooltip:AddLine(ns.ZoneName(spot.zone) .. " · " .. string.format(L["LEVELS"], spot.min, spot.max), 1, 1, 1)
     for _, npcID in ipairs(spot.mobs) do
         local mob = ns.MOBS[npcID]
         local loot, skin = ns.MobValue(npcID)
@@ -695,8 +697,8 @@ local function RefreshSpotsPage(page)
             local spot = e.spot
             row.name:SetText(L["SPOT_" .. spot.key])
             row.value:SetText(ns.Money(e.total) .. " |cffaaaaaa" .. L["PER_KILL"] .. "|r")
-            row.sub:SetText(ns.ZoneName(spot.zone) .. "  " .. string.format(L["LEVELS"], spot.min, spot.max)
-                .. (spot.elite and ("  " .. L["ELITE"]) or ""))
+            row.sub:SetText(ns.ZoneName(spot.zone) .. " · " .. string.format(L["LEVELS"], spot.min, spot.max)
+                .. (spot.elite and (" · " .. L["ELITE"]) or ""))
             if e.skin > 0 and not skinning then
                 row.extra:SetText(string.format(L["WITH_SKINNING"], ns.Money(e.skin, true)))
             elseif e.skin > 0 then

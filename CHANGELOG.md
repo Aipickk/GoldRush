@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Fix: the last place of the Places list no longer hides behind the auction price line at the bottom; every list now ends above it.
+- Zone names no longer show the English name in brackets, and places read "Zone · level 8-11 · elite".
+
 ## 1.2.0
 
 - New layout: gold per hour in large gold, silver and copper figures inside a vault, with the session's state and time in a small badge.
@@ -25,6 +30,11 @@
 ---
 
 # Journal des modifications
+
+## 1.2.1
+
+- Correction : le dernier endroit de la liste Endroits ne se cache plus derrière la ligne des prix de l'hôtel des ventes en bas ; chaque liste s'arrête maintenant au-dessus.
+- Les noms de zone n'affichent plus le nom anglais entre parenthèses, et les endroits s'écrivent « Zone · niveau 8-11 · élite ».
 
 ## 1.2.0
 
