@@ -43,6 +43,10 @@ For each monster, Gold Rush knows its loot as recorded on Wowhead Forever on 30 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
 - Gold Rush has its own page in the game menu: Options > AddOns > Gold Rush, with the counter, the tooltip prices and the pause while away.
 
+## Names in French
+
+Monster names come from the game itself when it knows the creature. Otherwise, on a French client, they come from the French World of Warcraft Classic database of pfQuest (github.com/shagu/pfQuest, MIT license).
+
 ## Fonts
 
 The window uses Cinzel and Inter, under the SIL Open Font License (license files in Media/Fonts).
@@ -93,6 +97,10 @@ Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever 
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
 - Ruée vers l'or a sa propre page dans le menu du jeu : Options > AddOns > Ruée vers l'or, avec le compteur, les prix dans l'infobulle et la pause pendant l'absence.
+
+## Noms en français
+
+Les noms des monstres viennent du jeu quand il connaît déjà la créature. Sinon, sur un client français, ils viennent de la base française de World of Warcraft Classic de pfQuest (github.com/shagu/pfQuest, licence MIT).
 
 ## Polices
 

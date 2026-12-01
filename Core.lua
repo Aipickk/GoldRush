@@ -215,7 +215,9 @@ function ns.ZoneName(areaID)
 end
 
 -- Creature names in the player's language, read from a creature
--- tooltip the game builds itself; English from the data otherwise.
+-- tooltip the game builds itself; on a French client the French name
+-- from Locales/MobNamesFR.lua when the game does not know the creature
+-- yet; English from the data otherwise.
 local mobNames = {}
 function ns.MobName(npcID)
     if mobNames[npcID] then
@@ -228,6 +230,10 @@ function ns.MobName(npcID)
             mobNames[npcID] = line.leftText
             return line.leftText
         end
+    end
+    local fr = ns.MOB_NAMES_FR and ns.MOB_NAMES_FR[npcID]
+    if fr then
+        return fr
     end
     local mob = ns.MOBS and ns.MOBS[npcID]
     return mob and mob.name or tostring(npcID)

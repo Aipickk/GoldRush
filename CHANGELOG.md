@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- French client: monster names are in French even when the game does not know the creature yet ("Gnoll Rivepatte" instead of "Riverpaw Gnoll").
+
 ## 1.2.2
 
 - The window now sits above the game's unit frames and other buttons, which no longer show through it.
