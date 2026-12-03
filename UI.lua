@@ -5,9 +5,22 @@ local L = ns.L
 -- Look and layout
 ----------------------------------------------------------------------
 
-local WIDTH, HEIGHT = 540, 640
+-- Default size of the window; the player can resize it from its corner.
+local DEFAULT_W, DEFAULT_H = 620, 720
+local MIN_W, MIN_H = 500, 560
+local WIDTH, HEIGHT = DEFAULT_W, DEFAULT_H
 local PAD = 14
 local INNER = WIDTH - PAD * 2
+
+-- Reads the saved size (kept within the screen).
+local function LoadSize()
+    local size = ns.db and ns.db.windowSize
+    local maxW = math.max(MIN_W, math.floor((UIParent:GetWidth() or 1200) - 20))
+    local maxH = math.max(MIN_H, math.floor((UIParent:GetHeight() or 800) - 20))
+    WIDTH = math.floor(math.min(maxW, math.max(MIN_W, size and size[1] or DEFAULT_W)))
+    HEIGHT = math.floor(math.min(maxH, math.max(MIN_H, size and size[2] or DEFAULT_H)))
+    INNER = WIDTH - PAD * 2
+end
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local LOGO = "Interface\\AddOns\\GoldRush\\Media\\Logo"
 local ROW = 34
@@ -238,6 +251,12 @@ end
 function ns.ResetPosition()
     ns.db.position = nil
     ns.db.counterPosition = nil
+    if ns.db.windowSize then
+        ns.db.windowSize = nil
+        if ns.RebuildWindow then
+            ns.RebuildWindow()
+        end
+    end
     if frame then
         RestorePosition(frame, "position", "CENTER", 0, 30)
     end
@@ -264,6 +283,7 @@ local TAB_ICONS = {
 }
 
 local function BuildShell()
+    LoadSize()
     frame = CreateFrame("Frame", "GoldRushFrame", UIParent, "BackdropTemplate")
     frame:SetSize(WIDTH, HEIGHT)
     frame:SetFrameStrata("HIGH")
@@ -280,7 +300,56 @@ local function BuildShell()
     end)
     frame:Hide()
     RestorePosition(frame, "position", "CENTER", 0, 30)
-    tinsert(UISpecialFrames, "GoldRushFrame")
+    if not tContains or not tContains(UISpecialFrames, "GoldRushFrame") then
+        tinsert(UISpecialFrames, "GoldRushFrame")
+    end
+
+    -- Resize from the bottom right corner: the content is laid out again
+    -- for the new size when the mouse is released.
+    frame:SetResizable(true)
+    local maxW, maxH = UIParent:GetWidth() or 1200, UIParent:GetHeight() or 800
+    if frame.SetResizeBounds then
+        frame:SetResizeBounds(MIN_W, MIN_H, maxW, maxH)
+    else
+        if frame.SetMinResize then
+            frame:SetMinResize(MIN_W, MIN_H)
+        end
+        if frame.SetMaxResize then
+            frame:SetMaxResize(maxW, maxH)
+        end
+    end
+    local grip = CreateFrame("Button", nil, frame)
+    grip:SetSize(18, 18)
+    grip:SetPoint("BOTTOMRIGHT", -3, 3)
+    grip:SetFrameLevel(frame:GetFrameLevel() + 60)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetScript("OnMouseDown", function(_, button)
+        if button == "LeftButton" then
+            ui.body:SetAlpha(0.25)
+            frame:StartSizing("BOTTOMRIGHT")
+        end
+    end)
+    grip:SetScript("OnMouseUp", function()
+        frame:StopMovingOrSizing()
+        SavePosition(frame, "position")
+        local w, h = math.floor(frame:GetWidth() + 0.5), math.floor(frame:GetHeight() + 0.5)
+        if w == WIDTH and h == HEIGHT then
+            ui.body:SetAlpha(1)
+            return
+        end
+        ns.db.windowSize = { w, h }
+        ns.RebuildWindow()
+    end)
+    grip:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["RESIZE_TIP"], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    grip:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
 
     local header = Box(frame, C.header, C.header)
     header:SetPoint("TOPLEFT", 1, -1)
@@ -1213,12 +1282,65 @@ local function MarketTooltip(row)
     end)
 end
 
+local function SetLabel(b, text)
+    if type(b.label) == "table" then
+        b.label:SetText(text)
+    else
+        b:SetText(text)
+    end
+end
+
+-- Puts one scan button (auction house or market tab) in the right state.
+local function SetScanState(b)
+    if not b then
+        return
+    end
+    local wait = ns.ScanWait()
+    if ns.IsScanning() then
+        SetLabel(b, L["SCAN_RUNNING"])
+        b:Disable()
+    elseif wait > 0 then
+        SetLabel(b, string.format(L["SCAN_BUTTON_WAIT"], math.ceil(wait / 60)))
+        b:Disable()
+    elseif not ns.atAuction then
+        SetLabel(b, L["SCAN_BUTTON"])
+        b:Disable()
+    else
+        SetLabel(b, L["SCAN_BUTTON"])
+        b:Enable()
+    end
+    if type(b.label) == "table" then
+        b.label:SetTextColor(unpack(b:IsEnabled() and C.gold or C.muted))
+    end
+end
+
+local function ScanTooltip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine(L["TITLE"])
+    GameTooltip:AddLine(L["SCAN_TIP"], 1, 1, 1, true)
+    if not ns.atAuction then
+        GameTooltip:AddLine(L["SCAN_AT_AH"], 1, 0.5, 0.4, true)
+    end
+    GameTooltip:AddLine(PriceStatus(), 0.7, 0.64, 0.55, true)
+    GameTooltip:Show()
+end
+
 local function BuildMarketPage()
     local page = CreateFrame("Frame", nil, ui.body)
     page:SetAllPoints()
     page.filter = Filters(page, { "deals", "moves" }, { L["MARKET_DEALS"], L["MARKET_MOVES"] }, "marketView")
-    page.hint = Text(page, "GameFontHighlightSmall", C.muted, INNER)
-    page.hint:SetPoint("TOPLEFT", 0, -28)
+    page.hint = Text(page, "GameFontHighlightSmall", C.muted, INNER - 180)
+    page.hint:SetPoint("TOPLEFT", 0, -30)
+    -- The same scan as the button of the auction house.
+    page.scan = FlatButton(page, 170, 24, L["SCAN_BUTTON"], true)
+    page.scan:SetPoint("TOPRIGHT", 0, -28)
+    page.scan:SetScript("OnClick", function()
+        ns.StartScan()
+    end)
+    page.scan:HookScript("OnEnter", ScanTooltip)
+    page.scan:HookScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
     page.list = ScrollList(page, ROW, function(row)
         IconRow(row)
         HoverRow(row, MarketTooltip)
@@ -1231,6 +1353,7 @@ end
 local function RefreshMarketPage(page)
     local view = ns.db.marketView or "deals"
     Choose(page.filter, view)
+    SetScanState(page.scan)
     local count = 0
     if view == "deals" then
         local list, stamp = ns.Bargains()
@@ -1543,57 +1666,68 @@ end
 ----------------------------------------------------------------------
 
 function ns.RefreshScanButton()
-    if not scanButton then
-        return
-    end
-    local wait = ns.ScanWait()
-    if ns.IsScanning() then
-        scanButton:SetText(L["SCAN_RUNNING"])
-        scanButton:Disable()
-    elseif wait > 0 then
-        scanButton:SetText(string.format(L["SCAN_BUTTON_WAIT"], math.ceil(wait / 60)))
-        scanButton:Disable()
-    else
-        scanButton:SetText(L["SCAN_BUTTON"])
-        scanButton:Enable()
+    SetScanState(scanButton)
+    if ui.pages.market and ui.pages.market.scan then
+        SetScanState(ui.pages.market.scan)
     end
 end
 
-function ns.ShowScanButton()
-    local parent = AuctionHouseFrame
+-- The auction house window is loaded by the game when it first opens,
+-- sometimes after our event: we look for it again for a few moments.
+local function AuctionParent()
+    return AuctionHouseFrame or AuctionFrame
+end
+
+local function PlaceScanButton()
+    local parent = AuctionParent()
     if not parent then
-        return
+        return false
     end
     if not scanButton then
         scanButton = CreateFrame("Button", "GoldRushScanButton", parent, "UIPanelButtonTemplate")
-        scanButton:SetSize(150, 22)
-        scanButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -60, -1)
+        scanButton:SetSize(170, 24)
+        -- Under the bottom right corner, where neither the game nor other
+        -- auction addons put anything.
+        scanButton:SetPoint("TOPRIGHT", parent, "BOTTOMRIGHT", -6, -2)
+        scanButton:SetFrameStrata(parent:GetFrameStrata() or "HIGH")
+        scanButton:SetFrameLevel((parent:GetFrameLevel() or 1) + 50)
         scanButton:SetScript("OnClick", function()
             ns.StartScan()
         end)
-        scanButton:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-            GameTooltip:AddLine(L["TITLE"])
-            GameTooltip:AddLine(L["SCAN_TIP"], 1, 1, 1, true)
-            GameTooltip:AddLine(PriceStatus(), 0.7, 0.64, 0.55, true)
-            GameTooltip:Show()
-        end)
+        scanButton:SetScript("OnEnter", ScanTooltip)
         scanButton:SetScript("OnLeave", function()
             GameTooltip:Hide()
         end)
+        if parent.HookScript then
+            parent:HookScript("OnShow", function()
+                ns.RefreshScanButton()
+            end)
+        end
         C_Timer.NewTicker(5, ns.RefreshScanButton)
     end
+    scanButton:Show()
     ns.RefreshScanButton()
+    return true
+end
+
+function ns.ShowScanButton()
+    if PlaceScanButton() then
+        return
+    end
+    local tries = 0
+    C_Timer.NewTicker(0.25, function(ticker)
+        tries = tries + 1
+        if PlaceScanButton() or tries >= 40 or not ns.atAuction then
+            ticker:Cancel()
+        end
+    end)
 end
 
 ----------------------------------------------------------------------
 -- Public functions
 ----------------------------------------------------------------------
 
-function ns.CreateUI()
-    if frame then
-        return
-    end
+local function BuildWindow()
     BuildShell()
     ui.pages.session = BuildSessionPage()
     ui.pages.spots = BuildSpotsPage()
@@ -1602,6 +1736,29 @@ function ns.CreateUI()
     ui.pages.craft = BuildCraftPage()
     ui.pages.market = BuildMarketPage()
     ui.pages.ledger = BuildLedgerPage()
+end
+
+-- Builds the window again at its new size (after a resize or a reset).
+function ns.RebuildWindow()
+    if not frame then
+        return
+    end
+    local shown = frame:IsShown()
+    frame:Hide()
+    frame:SetScript("OnHide", nil)
+    frame = nil
+    ui = { pages = {} }
+    BuildWindow()
+    if shown then
+        ns.ShowWindow(ns.db.tab)
+    end
+end
+
+function ns.CreateUI()
+    if frame then
+        return
+    end
+    BuildWindow()
     BuildCounter()
     counter:SetShown(ns.db.showCounter)
     ns.RefreshCounter()

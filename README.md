@@ -5,6 +5,7 @@
 ## Features
 
 - **Farming session**: gold per hour from the coins you pick up and the value of everything you loot, with your farming time and your best loot. Pause it, start a new one, and it pauses on its own while you are away (/afk). Money from merchants, the auction house, the mail and trades is left out: only what the field gives you counts.
+- **Resizable window**: drag its bottom right corner to make it bigger or smaller; everything inside adapts to the new size, which is kept.
 - **Gold per hour counter**: a small bar on screen with your current rate. Shift + click pauses or resumes the session.
 - **Farm spots tab**: 62 open-world spots from level 8 to 60 (gnolls, elementals, owlbeasts, rocs, turtles, ogres, satyrs, devilsaurs, frostsabers...), ranked by what one kill is worth with your prices. Hover a spot for each monster, its level and its best drops with their chance and value. Skinning is counted when you have it, and shown apart when you don't. Each spot shows the exact coordinates where the most of its monsters stand (from the Wowhead Forever maps); click it to put a waypoint there (TomTom when installed).
 - **Fishing**: in the Farm spots tab, 34 zones ranked by what one catch is worth with your prices.
@@ -23,7 +24,7 @@
 
 Addons can't read prices on the Internet, so Gold Rush uses what your game sees, on your realm and faction:
 
-- **Full auction house scan**: open the auction house and click **Gold Rush Scan**. The game allows one full scan every 15 minutes; it reads every auction and keeps the lowest price of each item.
+- **Full auction house scan**: open the auction house and click **Gold Rush Scan** (under the bottom right corner of the auction house, also in the Market tab or with `/gr scan`). The game allows one full scan every 15 minutes; it reads every auction and keeps the lowest price of each item.
 - **Your searches**: every search you make at the auction house records the prices it shows.
 - **Auctionator or TradeSkillMaster**: their prices are used when they are installed.
 - **Merchants**: until an auction price is known, and whenever a merchant pays more.
@@ -41,11 +42,12 @@ For each monster, Gold Rush knows its loot as recorded on Wowhead Forever (30 No
 - `/gr gather`: gathering
 - `/gr sell`, `/gr craft`, `/gr market`, `/gr ledger`: the other tabs
 - `/gr junk`: sell your grey items (at a merchant)
+- `/gr scan`: full auction house scan (at the auction house)
 - `/gr goal 1000`: set a gold goal of 1000 gold (`/gr goal` alone clears it)
 - `/gr pause`: pause or resume the session
 - `/gr new`: start a new session
 - `/gr counter`: show or hide the counter
-- `/gr reset`: move the window and the counter back to their default places
+- `/gr reset`: move the window and the counter back to their default places, and give the window its first size
 - `/gr minimap`: show or hide the minimap button
 - `/gr help`: list the commands
 
@@ -71,6 +73,7 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 ## Fonctions
 
 - **Session de farm** : or par heure à partir des pièces ramassées et de la valeur de tout ce que tu ramasses, avec ton temps de farm et ton meilleur butin. Mets-la en pause, commences-en une nouvelle, et elle se met en pause toute seule quand tu es absent (/afk). L'argent des marchands, de l'hôtel des ventes, du courrier et des échanges n'est pas compté : seulement ce que le terrain te rapporte.
+- **Fenêtre redimensionnable** : fais glisser son coin en bas à droite pour l'agrandir ou la rétrécir ; tout le contenu s'adapte à la nouvelle taille, qui est gardée.
 - **Compteur d'or par heure** : une petite barre à l'écran avec ton rythme du moment. Maj + clic met la session en pause ou la reprend.
 - **Onglet Endroits** : 62 endroits en extérieur du niveau 8 au niveau 60 (gnolls, élémentaires, œufs géants, rocs, tortues, ogres, satyres, diablosaures, sabres-de-givre...), classés selon ce que rapporte un monstre tué avec tes prix. Survole un endroit pour voir chaque monstre, son niveau et son meilleur butin avec sa chance et sa valeur. Le Dépeçage est compté si tu l'as, et affiché à part sinon. Chaque endroit indique les coordonnées exactes où se trouvent le plus de ses monstres (cartes de Wowhead Forever) ; un clic dessus pose un repère sur ta carte (dans TomTom s'il est installé).
 - **Pêche** : dans l'onglet Endroits, 34 zones classées selon ce que rapporte une prise avec tes prix.
@@ -89,7 +92,7 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 
 Un addon ne peut pas lire de prix sur Internet, donc Ruée vers l'or utilise ce que ton jeu voit, sur ton royaume et pour ta faction :
 
-- **Scan complet de l'hôtel des ventes** : ouvre l'hôtel des ventes et clique sur **Scan Ruée vers l'or**. Le jeu permet un scan complet toutes les 15 minutes ; il lit toutes les ventes et garde le prix le plus bas de chaque objet.
+- **Scan complet de l'hôtel des ventes** : ouvre l'hôtel des ventes et clique sur **Scan Ruée vers l'or** (sous le coin en bas à droite de l'hôtel des ventes, aussi dans l'onglet Marché ou avec `/gr scan`). Le jeu permet un scan complet toutes les 15 minutes ; il lit toutes les ventes et garde le prix le plus bas de chaque objet.
 - **Tes recherches** : chaque recherche que tu fais à l'hôtel des ventes enregistre les prix qu'elle affiche.
 - **Auctionator ou TradeSkillMaster** : leurs prix sont utilisés s'ils sont installés.
 - **Marchands** : tant qu'aucun prix de l'hôtel des ventes n'est connu, et quand un marchand paie plus.
@@ -107,11 +110,12 @@ Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever 
 - `/gr recolte` : récolte
 - `/gr vendre`, `/gr fabriquer`, `/gr marche`, `/gr bilan` : les autres onglets
 - `/gr gris` : vendre tes objets gris (chez un marchand)
+- `/gr scan` : scan complet de l'hôtel des ventes (à l'hôtel des ventes)
 - `/gr objectif 1000` : objectif de 1000 po (`/gr objectif` seul l'efface)
 - `/gr pause` : mettre en pause ou reprendre la session
 - `/gr nouvelle` : commencer une nouvelle session
 - `/gr compteur` : afficher ou cacher le compteur
-- `/gr reset` : remettre la fenêtre et le compteur à leur place de départ
+- `/gr reset` : remettre la fenêtre et le compteur à leur place de départ, et la fenêtre à sa taille de départ
 - `/gr minicarte` : afficher ou cacher le bouton de la minicarte
 - `/gr aide` : liste des commandes
 

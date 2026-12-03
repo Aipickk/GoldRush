@@ -169,7 +169,9 @@ L["OPT_COUNTER"] = "Show the gold per hour counter"
 L["OPT_LOCK"] = "Lock the counter in place"
 L["OPT_TOOLTIP"] = "Show auction and merchant prices in item tooltips"
 L["OPT_AUTOPAUSE"] = "Pause the session while I'm away (/afk)"
-L["RESET_DONE"] = "Window and counter moved back to their places."
+L["RESET_DONE"] = "Window and counter moved back to their places, window back to its first size."
+L["RESIZE_TIP"] = "Drag to resize the window. Everything inside is laid out again for the new size. /gr reset gives back the first size."
+L["SCAN_AT_AH"] = "Open the auction house to scan (button under its bottom right corner, or /gr scan)."
 
 -- Window layout (1.2.0)
 L["PER_HOUR_CAPS"] = "Gold per hour"
@@ -299,7 +301,7 @@ L["PLACES_EMPTY"] = "Places show up after 5 minutes of farming there."
 L["DAYS_EMPTY"] = "Nothing farmed yet."
 L["PLACE_LINE"] = "%s of farming"
 
-L["HELP"] = "Commands: /gr (show or hide the window), /gr spots, /gr gather, /gr sell, /gr craft, /gr market, /gr ledger (tabs), /gr junk (sell grey items at a merchant), /gr goal 1000 (gold goal), /gr pause (pause or resume the session), /gr new (new session), /gr counter (show or hide the counter), /gr reset (move the window and the counter back), /gr minimap (show or hide the minimap button)."
+L["HELP"] = "Commands: /gr (show or hide the window), /gr spots, /gr gather, /gr sell, /gr craft, /gr market, /gr ledger (tabs), /gr junk (sell grey items at a merchant), /gr scan (full scan at the auction house), /gr goal 1000 (gold goal), /gr pause (pause or resume the session), /gr new (new session), /gr counter (show or hide the counter), /gr reset (move the window and the counter back, first window size), /gr minimap (show or hide the minimap button)."
 L["DUNGEON_BEST_DROPS"] = "Best drops of the dungeon (trash)"
 
 -- Coordinates and fishing

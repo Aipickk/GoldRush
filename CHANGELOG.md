@@ -2,7 +2,8 @@
 
 ## 2.0.0
 
-- Bigger window, with seven tabs along the bottom.
+- Bigger window (620 × 720), with seven tabs along the bottom. Drag its bottom right corner to make it bigger or smaller: everything inside is laid out again for the new size, which is kept (/gr reset gives back the first size).
+- Gold Rush Scan: the button is now under the bottom right corner of the auction house (it did not always show before), and also in the Market tab and with /gr scan.
 - Amounts show the game's gold, silver and copper coin icons instead of letters.
 - New Sell tab: every item of your bags, bank and mail, where it sells best (auction house or merchant) and what it brings. Items worth much more at the auction house are marked, and the totals of the bags, the bank and the mail are on top.
 - Sell all your grey items in one click at a merchant (button in the Sell tab and on the merchant window, or /gr junk).
@@ -58,7 +59,8 @@
 
 ## 2.0.0
 
-- Fenêtre plus grande, avec sept onglets en bas.
+- Fenêtre plus grande (620 × 720), avec sept onglets en bas. Fais glisser son coin en bas à droite pour l'agrandir ou la rétrécir : tout le contenu s'adapte à la nouvelle taille, qui est gardée (/gr reset remet la taille de départ).
+- Scan Ruée vers l'or : le bouton est maintenant sous le coin en bas à droite de l'hôtel des ventes (il ne s'affichait pas toujours), et aussi dans l'onglet Marché et avec /gr scan.
 - Les montants s'affichent avec les icônes des pièces d'or, d'argent et de cuivre du jeu au lieu de « po », « pa », « pc ».
 - Nouvel onglet Vendre : chaque objet de tes sacs, de ta banque et de ton courrier, où il se vend le mieux (hôtel des ventes ou marchand) et ce qu'il rapporte. Les objets qui valent bien plus à l'hôtel des ventes sont signalés, et les totaux des sacs, de la banque et du courrier sont en haut.
 - Vente de tous les objets gris en un clic chez un marchand (bouton dans l'onglet Vendre et sur la fenêtre du marchand, ou /gr gris).

@@ -170,7 +170,9 @@ L["OPT_COUNTER"] = "Afficher le compteur d'or par heure"
 L["OPT_LOCK"] = "Verrouiller le compteur"
 L["OPT_TOOLTIP"] = "Afficher les prix de l'HV et des marchands dans l'infobulle des objets"
 L["OPT_AUTOPAUSE"] = "Mettre la session en pause quand je suis absent (/afk)"
-L["RESET_DONE"] = "Fenêtre et compteur remis à leur place."
+L["RESET_DONE"] = "Fenêtre et compteur remis à leur place, fenêtre remise à sa taille de départ."
+L["RESIZE_TIP"] = "Fais glisser pour changer la taille de la fenêtre. Tout le contenu s'adapte à la nouvelle taille. /gr reset remet la taille de départ."
+L["SCAN_AT_AH"] = "Ouvre l'hôtel des ventes pour scanner (bouton sous son coin en bas à droite, ou /gr scan)."
 
 -- Mise en forme de la fenêtre (1.2.0)
 L["PER_HOUR_CAPS"] = "Or par heure"
@@ -300,7 +302,7 @@ L["PLACES_EMPTY"] = "Un endroit apparaît après 5 minutes de farm."
 L["DAYS_EMPTY"] = "Rien de farmé pour l'instant."
 L["PLACE_LINE"] = "%s de farm"
 
-L["HELP"] = "Commandes : /gr (afficher ou cacher la fenêtre), /gr endroits, /gr recolte, /gr vendre, /gr fabriquer, /gr marche, /gr bilan (onglets), /gr gris (vendre les objets gris chez un marchand), /gr objectif 1000 (objectif d'or), /gr pause (mettre en pause ou reprendre la session), /gr nouvelle (nouvelle session), /gr compteur (afficher ou cacher le compteur), /gr reset (remettre la fenêtre et le compteur à leur place), /gr minicarte (afficher ou cacher le bouton de la minicarte)."
+L["HELP"] = "Commandes : /gr (afficher ou cacher la fenêtre), /gr endroits, /gr recolte, /gr vendre, /gr fabriquer, /gr marche, /gr bilan (onglets), /gr gris (vendre les objets gris chez un marchand), /gr scan (scan complet à l'hôtel des ventes), /gr objectif 1000 (objectif d'or), /gr pause (mettre en pause ou reprendre la session), /gr nouvelle (nouvelle session), /gr compteur (afficher ou cacher le compteur), /gr reset (remettre la fenêtre et le compteur à leur place, taille de départ), /gr minicarte (afficher ou cacher le bouton de la minicarte)."
 L["DUNGEON_BEST_DROPS"] = "Meilleur butin du donjon (hors boss)"
 
 -- Coordonnées et pêche

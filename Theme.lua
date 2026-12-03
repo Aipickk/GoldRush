@@ -80,9 +80,20 @@ function ns.ThemeDecorate(frame)
         frame:SetBackdropColor(0, 0, 0, 0)
         frame:SetBackdropBorderColor(0, 0, 0, 0)
     end
+    -- The art is cut in two: its header band keeps its own height and the
+    -- rest stretches, so it fits the window at any size.
+    local TOP = 64
+    local artTop = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+    artTop:SetPoint("TOPLEFT")
+    artTop:SetPoint("TOPRIGHT")
+    artTop:SetHeight(TOP)
+    artTop:SetTexture(ns.THEME.art)
+    artTop:SetTexCoord(0, 1, 0, TOP / 640)
     local art = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
-    art:SetAllPoints()
+    art:SetPoint("TOPLEFT", artTop, "BOTTOMLEFT")
+    art:SetPoint("BOTTOMRIGHT")
     art:SetTexture(ns.THEME.art)
+    art:SetTexCoord(0, 1, TOP / 640, 1)
     local holder = CreateFrame("Frame", nil, frame)
     holder:SetAllPoints()
     holder:SetFrameLevel((frame:GetFrameLevel() or 1) + 40)

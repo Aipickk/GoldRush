@@ -481,6 +481,9 @@ function ns.StartPrices()
             if scanning == "waiting" then
                 scanning = nil
             end
+            if ns.RefreshScanButton then
+                ns.RefreshScanButton()
+            end
         elseif event == "REPLICATE_ITEM_LIST_UPDATE" then
             OnReplicateList()
         elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" or event == "AUCTION_HOUSE_BROWSE_RESULTS_ADDED" then

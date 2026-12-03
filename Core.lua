@@ -375,6 +375,12 @@ SlashCmdList["GOLDRUSH"] = function(msg)
         ns.ShowWindow("market")
     elseif msg == "ledger" or msg == "bilan" then
         ns.ShowWindow("ledger")
+    elseif msg == "scan" then
+        if ns.atAuction then
+            ns.StartScan()
+        else
+            ns.Print(L["SCAN_AT_AH"])
+        end
     elseif msg == "junk" or msg == "gris" then
         ns.SellJunk()
     elseif msg:match("^goal") or msg:match("^objectif") then
