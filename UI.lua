@@ -327,7 +327,14 @@ local function BuildShell()
     grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
     grip:SetScript("OnMouseDown", function(_, button)
         if button == "LeftButton" then
-            ui.body:SetAlpha(0.25)
+            -- While the size changes, the old layout fades out and stays
+            -- inside the window.
+            for _, part in ipairs({ ui.body, ui.footer, ui.bar }) do
+                part:SetAlpha(0.2)
+            end
+            if frame.SetClipsChildren then
+                frame:SetClipsChildren(true)
+            end
             frame:StartSizing("BOTTOMRIGHT")
         end
     end)
@@ -336,7 +343,12 @@ local function BuildShell()
         SavePosition(frame, "position")
         local w, h = math.floor(frame:GetWidth() + 0.5), math.floor(frame:GetHeight() + 0.5)
         if w == WIDTH and h == HEIGHT then
-            ui.body:SetAlpha(1)
+            for _, part in ipairs({ ui.body, ui.footer, ui.bar }) do
+                part:SetAlpha(1)
+            end
+            if frame.SetClipsChildren then
+                frame:SetClipsChildren(false)
+            end
             return
         end
         ns.db.windowSize = { w, h }
@@ -382,6 +394,7 @@ local function BuildShell()
     bar:SetPoint("BOTTOMLEFT", 2, 2)
     bar:SetPoint("BOTTOMRIGHT", -2, 2)
     bar:SetHeight(TABBAR)
+    ui.bar = bar
     local barBg = bar:CreateTexture(nil, "BACKGROUND")
     barBg:SetAllPoints()
     barBg:SetColorTexture(0, 0, 0, 0.32)
