@@ -47,6 +47,7 @@ ns.ZONES = {
     [490] = "Un'Goro Crater",
     [618] = "Winterspring",
     [1377] = "Silithus",
+    [616] = "Mount Hyjal",
 }
 
 ns.SPOTS = {
@@ -113,6 +114,14 @@ ns.SPOTS = {
     { key = "silithus_hive", zone = 1377, min = 57, max = 60, contested = true, mobs = { 11727, 11726, 11728, 13136 } },
     { key = "felwood_deadwood_south", zone = 361, min = 48, max = 50, contested = true, mobs = { 7153, 7155, 7154 } },
     { key = "felwood_deadwood_north", zone = 361, min = 53, max = 55, contested = true, mobs = { 7156, 7157, 7158 } },
+    -- 2.1.0 (ConquestCapped guides of 2 December 2026, Wowhead Forever, 3 December 2026)
+    { key = "epl_fungal_vale", zone = 139, min = 58, max = 60, contested = true, mobs = { 8545, 8558, 8550, 8546 } },
+    { key = "epl_noxious_glade", zone = 139, min = 57, max = 59, contested = true, posMob = 8528, mobs = { 8542, 8532, 8528 } },
+    { key = "epl_water", zone = 139, min = 54, max = 58, contested = true, mobs = { 8521, 8522, 8520, 8519 } },
+    { key = "hyjal_stags", zone = 616, min = 57, max = 58, mobs = { 256809 } },
+    { key = "steppes_dragonkin", zone = 46, min = 50, max = 58, contested = true, elite = true, mobs = { 7044, 7040, 7041, 7042, 7043, 7046 } },
+    { key = "blasted_quest_items", zone = 4, min = 45, max = 53, contested = true, mobs = { 5984, 5982, 5990, 5992, 5985, 5991, 5993 } },
+    { key = "ungoro_stone_guardians", zone = 490, min = 60, max = 61, contested = true, elite = true, mobs = { 6560 } },
 }
 
 -- [npcID] = { name, lowest level, highest level, kills seen, drops, skinning }
@@ -426,6 +435,38 @@ ns.DUNGEONS = {
     { key = "maraudon", gold = "45-55" },
     { key = "brd_fiveboss", class = "DRUID", gold = "35-60" },
     { key = "dm_hyenas", class = "MAGE", gold = "35-50" },
+    -- 2.1.0 (ConquestCapped, 2 December 2026)
+    { key = "sm_paladin", class = "PALADIN", gold = "45-70" },
+}
+
+-- Highest value of the rare materials Mister Graphed sells in Riverglades
+-- at a fixed price (Wowhead Forever, 3 December 2026), in copper.
+ns.PRICE_CAP = {
+    [12363] = 450000,  -- Arcane Crystal
+    [13468] = 450000,  -- Black Lotus
+    [248819] = 450000, -- Fel Crystal
+    [248820] = 450000, -- Torbernite
+    [248822] = 450000, -- Death Lotus
+    [249274] = 450000, -- Stranglevine
+    [249391] = 45000,  -- Pyrite
+    [249399] = 45000,  -- Frilled Lichen
+    [249424] = 180000, -- Rosecap
+    [249425] = 180000, -- Bauxite
+    [249426] = 450000, -- Pitchblende
+    [249427] = 45000,  -- Pristine Leather
+    [249428] = 180000, -- Pristine Hide
+    [249429] = 450000, -- Pristine Scale
+}
+
+-- Farms the WoW Forever gold guides advise against (ConquestCapped,
+-- 2 December 2026), shown at the bottom of these views of the Spots tab.
+ns.AVOID = {
+    { key = "sm_chests", views = { dungeons = true, all = true } },
+    { key = "mage_aoe", views = { dungeons = true, all = true } },
+    { key = "respawn", views = { all = true } },
+    { key = "rare_vendor", views = { all = true } },
+    { key = "bandages", views = { all = true } },
+    { key = "clams", views = { all = true } },
 }
 
 -- English names, shown until the game sends the name in the player's language.
@@ -762,6 +803,62 @@ ns.ITEMS = {
     [278186] = "Brilliantly Polished Bangle",
     [281017] = "Scroll: KEEP CLEF FOCI",
     [281018] = "Scroll: RARE SERVICHI RADAR",
+    [1074] = "Hard Spider Leg Tip",
+    [2295] = "Large Boar Tusk",
+    [3403] = "Ivory Boar Tusk",
+    [4092] = "Prismatic Basilisk Scale",
+    [4093] = "Large Basilisk Tail",
+    [4337] = "Thick Spider's Silk",
+    [4460] = "Ripped Wing Webbing",
+    [4557] = "Fiery Gland",
+    [4585] = "Dripping Spider Mandible",
+    [5119] = "Fine Loose Hair",
+    [5120] = "Long Tail Hair",
+    [5471] = "Stag Meat",
+    [5566] = "Broken Antler",
+    [5759] = "Thorium Lockbox",
+    [6530] = "Nightcrawlers",
+    [7076] = "Essence of Earth",
+    [7079] = "Globe of Water",
+    [7080] = "Essence of Water",
+    [7972] = "Ichor of Undeath",
+    [8165] = "Worn Dragonscale",
+    [8168] = "Jet Black Feather",
+    [8391] = "Snickerfang Jowl",
+    [8392] = "Blasted Boar Lung",
+    [8394] = "Basilisk Brain",
+    [8396] = "Vulture Gizzard",
+    [8932] = "Alterac Swiss",
+    [10177] = "Mystical Leggings",
+    [10214] = "Elegant Gloves",
+    [10234] = "Engraved Boots",
+    [10276] = "Emerald Sabatons",
+    [10285] = "Shadow Silk",
+    [11386] = "Squishy Basilisk Eye",
+    [11387] = "Basilisk Heart",
+    [11388] = "Basilisk Venom",
+    [11389] = "Shimmering Basilisk Skin",
+    [12809] = "Guardian Stone",
+    [12841] = "Invader's Scourgestone",
+    [13499] = "Recipe: Greater Shadow Protection Potion",
+    [13816] = "Fine Longsword",
+    [13817] = "Tapered Greatsword",
+    [13824] = "Recurve Long Bow",
+    [14506] = "Pattern: Felcloth Robe",
+    [15219] = "Dimensional Blade",
+    [15276] = "Magus Long Staff",
+    [15416] = "Black Dragonscale",
+    [16220] = "Formula: Enchant Boots - Spirit",
+    [21935] = "Stable Ectoplasm",
+    [248695] = "Waylaid Crate: Earthly Artisan Herbs",
+    [248698] = "Waylaid Crate: Artisan Textiles",
+    [248824] = "Fel Hide",
+    [248825] = "Fel Leather",
+    [254130] = "Pattern: Ghostweave Boots",
+    [264227] = "Schematic: EZ-Thro Dark Bomb",
+    [274964] = "Mote of Unstable Magic",
+    [280181] = "Redstone Basilisk Scale",
+    [281016] = "Scroll: FORGOT HOOF THUD",
 }
 
 ----------------------------------------------------------------------
@@ -1241,3 +1338,57 @@ ns.MOBS[7154] = { name = "Deadwood Gardener", min = 48, max = 49, n = 62970, dro
 ns.MOBS[7156] = { name = "Deadwood Den Watcher", min = 53, max = 54, n = 125178, drops = { { 8766, 2.24, 1, 1 }, { 8953, 4.83, 1, 1 }, { 11515, 9.15, 1, 1 }, { 13443, 0.64, 1, 1 }, { 13446, 1.28, 1, 1 }, { 14047, 23.62, 1, 2 }, { 20741, 6.77, 1, 1 }, { 21377, 30.24, 1, 1 } }, skin = nil }
 ns.MOBS[7157] = { name = "Deadwood Avenger", min = 54, max = 55, n = 140751, drops = { { 8766, 2.15, 1, 1 }, { 8953, 4.84, 1, 1 }, { 11515, 9.38, 1, 1 }, { 13443, 0.62, 1, 1 }, { 13446, 1.32, 1, 1 }, { 14047, 22.91, 1, 2 }, { 20741, 6.64, 1, 1 }, { 21377, 31.29, 1, 1 } }, skin = nil }
 ns.MOBS[7158] = { name = "Deadwood Shaman", min = 53, max = 54, n = 126438, drops = { { 8766, 2.38, 1, 1 }, { 8953, 4.43, 1, 1 }, { 11515, 9.14, 1, 1 }, { 13443, 0.81, 1, 1 }, { 13446, 1.59, 1, 1 }, { 14047, 24.14, 1, 2 }, { 15752, 1.78, 1, 1 }, { 20741, 5.84, 1, 1 }, { 21377, 30.61, 1, 1 }, { 252865, 1.83, 1, 1 } }, skin = nil }
+
+-- Monsters of the farm spots added in 2.1.0 (Wowhead Forever, 3 December 2026).
+ns.MOBS[5982] = { name = "Black Slayer", min = 46, max = 48, n = 170723, drops = { { 1464, 36.46, 1, 1 }, { 3404, 34.98, 1, 1 }, { 5117, 4.41, 1, 1 }, { 5829, 16.16, 1, 1 }, { 8146, 3.92, 1, 1 }, { 8168, 71.15, 1, 1 }, { 8396, 29.87, 1, 1 }, { 10593, 0.94, 1, 1 }, { 11417, 4.33, 1, 1 }, { 11418, 17.06, 1, 1 }, { 12037, 35.69, 1, 1 }, { 12207, 32.99, 1, 1 } }, skin = nil }
+ns.MOBS[5984] = { name = "Starving Snickerfang", min = 45, max = 46, n = 113962, drops = { { 4583, 24.78, 1, 1 }, { 4584, 10.94, 1, 1 }, { 8146, 4.8, 1, 1 }, { 8391, 36.07, 1, 1 }, { 10593, 1.3, 1, 1 }, { 12037, 40.83, 1, 1 }, { 12203, 41.22, 1, 1 }, { 12208, 35.6, 1, 1 } }, skin = { { 4304, 69.28, 1, 1 }, { 8169, 4.73, 1, 1 }, { 8170, 21.29, 1, 1 }, { 8368, 3.24, 1, 1 }, { 249428, 1.46, 2, 3 } } }
+ns.MOBS[5985] = { name = "Snickerfang Hyena", min = 49, max = 50, n = 10729, drops = { { 4583, 21.81, 1, 1 }, { 4584, 6.91, 1, 1 }, { 8146, 6.38, 1, 1 }, { 8391, 38.3, 1, 1 }, { 10593, 1.6, 1, 1 }, { 12037, 40.96, 1, 1 }, { 12203, 39.89, 1, 1 }, { 12208, 39.63, 1, 1 } }, skin = { { 4304, 72.67, 1, 1 }, { 8169, 4.35, 1, 1 }, { 8170, 18.01, 1, 1 }, { 8368, 4.35, 1, 1 }, { 249428, 0.62, 2, 2 } } }
+ns.MOBS[5990] = { name = "Redstone Basilisk", min = 47, max = 48, n = 76127, drops = { { 4092, 16.1, 1, 1 }, { 4093, 28.08, 1, 1 }, { 8146, 6.49, 1, 1 }, { 8394, 39.55, 1, 1 }, { 10593, 1.39, 1, 1 }, { 11386, 29.5, 1, 1 }, { 11387, 14.72, 1, 1 }, { 280181, 18.75, 1, 1 } }, skin = { { 4304, 77.02, 1, 1 }, { 8169, 2.61, 1, 1 }, { 8170, 18.5, 1, 1 }, { 249428, 1.87, 2, 3 } } }
+ns.MOBS[5991] = { name = "Redstone Crystalhide", min = 51, max = 52, n = 50568, drops = { { 4092, 29.69, 1, 1 }, { 8146, 6.16, 1, 1 }, { 8394, 42.2, 1, 1 }, { 10593, 1.15, 1, 1 }, { 11387, 29.19, 1, 1 }, { 11388, 9.68, 1, 1 }, { 11389, 8.8, 1, 1 }, { 280181, 22.46, 1, 1 } }, skin = { { 4304, 39.53, 1, 1 }, { 8169, 3.03, 1, 1 }, { 8170, 50.7, 1, 1 }, { 8171, 4.48, 1, 1 }, { 249428, 2.26, 2, 3 } } }
+ns.MOBS[5992] = { name = "Ashmane Boar", min = 48, max = 49, n = 69435, drops = { { 2295, 27.13, 1, 1 }, { 3403, 37.65, 1, 1 }, { 8392, 51.71, 1, 1 }, { 10593, 1.5, 1, 1 } }, skin = { { 4304, 74.45, 1, 1 }, { 8169, 3.25, 1, 1 }, { 8170, 20.79, 1, 1 }, { 249428, 1.48, 2, 3 } } }
+ns.MOBS[5993] = { name = "Helboar", min = 52, max = 53, n = 46922, drops = { { 2295, 27.24, 1, 1 }, { 3403, 40.47, 1, 1 }, { 8392, 50.28, 1, 1 }, { 10593, 1.43, 1, 1 } }, skin = { { 4304, 39.79, 1, 1 }, { 8169, 3.3, 1, 1 }, { 8170, 49.18, 1, 1 }, { 8171, 5.26, 1, 1 }, { 249428, 2.47, 2, 3 } } }
+ns.MOBS[6560] = { name = "Stone Guardian", min = 60, max = 61, n = 10481, drops = { { 4552, 18.18, 1, 1 }, { 4554, 7.86, 1, 1 }, { 7076, 10.07, 1, 1 }, { 7912, 24.32, 1, 2 }, { 8150, 13.76, 1, 1 }, { 11018, 15.36, 1, 1 }, { 11116, 0.98, 1, 1 }, { 12809, 29.24, 1, 1 } }, skin = nil }
+ns.MOBS[7040] = { name = "Black Dragonspawn", min = 52, max = 53, n = 9665, drops = { { 5758, 0.7, 1, 1 }, { 8766, 2.36, 1, 1 }, { 8952, 4.07, 1, 1 }, { 13443, 0.61, 1, 1 }, { 13446, 1.22, 1, 1 }, { 13822, 0.58, 1, 1 }, { 274964, 2.17, 1, 1 } }, skin = { { 4304, 24.22, 1, 2 }, { 8165, 8.87, 1, 1 }, { 8169, 2.97, 1, 1 }, { 8170, 43.97, 1, 2 }, { 8171, 4.04, 1, 1 }, { 15416, 14.98, 1, 1 }, { 249429, 0.96, 2, 3 } } }
+ns.MOBS[7041] = { name = "Black Wyrmkin", min = 53, max = 54, n = 9202, drops = { { 7910, 0.53, 1, 1 }, { 8766, 2.2, 1, 1 }, { 8952, 5.26, 1, 1 }, { 13446, 1.47, 1, 1 }, { 13817, 0.57, 1, 1 }, { 13819, 0.53, 1, 1 }, { 274964, 2.57, 1, 1 } }, skin = { { 4304, 25.88, 1, 2 }, { 8165, 10.42, 1, 1 }, { 8169, 2.55, 1, 1 }, { 8170, 41.48, 1, 2 }, { 8171, 3.31, 1, 1 }, { 15416, 15.18, 1, 1 }, { 249429, 1.17, 2, 3 } } }
+ns.MOBS[7042] = { name = "Flamescale Dragonspawn", min = 56, max = 57, n = 1200, drops = { { 5759, 0.55, 1, 1 }, { 8766, 1.85, 1, 1 }, { 8952, 4.69, 1, 1 }, { 13443, 1.09, 1, 1 }, { 13446, 2.18, 1, 1 }, { 262890, 0.55, 1, 1 }, { 274964, 3.71, 1, 1 } }, skin = { { 4304, 5.7, 1, 2 }, { 8165, 10.99, 1, 1 }, { 8170, 54.3, 1, 2 }, { 8171, 4.77, 1, 1 }, { 15416, 22.52, 1, 1 }, { 249429, 1.72, 2, 3 } } }
+ns.MOBS[7043] = { name = "Flamescale Wyrmkin", min = 57, max = 58, n = 1878, drops = { { 8766, 2.08, 1, 1 }, { 8952, 4.38, 1, 1 }, { 13446, 1.63, 1, 1 }, { 13816, 0.52, 1, 1 }, { 13819, 0.59, 1, 1 }, { 13824, 0.59, 1, 1 }, { 248699, 0.67, 1, 1 }, { 274964, 2.75, 1, 1 } }, skin = { { 4304, 4.47, 1, 2 }, { 8165, 9.27, 1, 1 }, { 8170, 54.55, 1, 2 }, { 8171, 5.22, 1, 1 }, { 15416, 25.58, 1, 1 }, { 249429, 0.91, 2, 3 } } }
+ns.MOBS[7044] = { name = "Black Drake", min = 50, max = 52, n = 2264, drops = { { 4460, 12.92, 1, 1 }, { 4557, 10.96, 1, 1 }, { 7909, 1.54, 1, 1 }, { 7910, 1.97, 1, 1 }, { 8146, 7.3, 1, 1 }, { 248699, 0.84, 1, 1 }, { 262890, 0.56, 1, 1 }, { 274964, 1.54, 1, 1 } }, skin = { { 4304, 22.12, 1, 2 }, { 8165, 9.07, 1, 1 }, { 8169, 4.16, 1, 1 }, { 8170, 45.18, 1, 2 }, { 8171, 3.97, 1, 1 }, { 15416, 14.74, 1, 1 } } }
+ns.MOBS[7046] = { name = "Searscale Drake", min = 56, max = 58, n = 368, drops = { { 4460, 10.13, 1, 1 }, { 4557, 3.52, 1, 1 }, { 5759, 0.88, 1, 1 }, { 7909, 2.2, 1, 1 }, { 7910, 2.64, 1, 1 }, { 8146, 3.96, 1, 1 }, { 10177, 0.88, 1, 1 }, { 10214, 0.88, 1, 1 }, { 248695, 0.88, 1, 1 }, { 248697, 1.32, 1, 1 }, { 262890, 1.76, 1, 1 }, { 274964, 4.85, 1, 1 }, { 10212, 0.82, 1, 1 }, { 14506, 0.82, 1, 1 }, { 10276, 0.54, 1, 1 }, { 12704, 0.54, 1, 1 }, { 15219, 0.54, 1, 1 }, { 16220, 0.54, 1, 1 } }, skin = { { 4304, 2.99, 1, 2 }, { 8165, 8.38, 1, 1 }, { 8170, 56.29, 1, 2 }, { 8171, 2.99, 1, 1 }, { 15416, 28.74, 1, 1 }, { 249429, 0.6, 3, 3 } } }
+ns.MOBS[8519] = { name = "Blighted Surge", min = 54, max = 55, n = 51310, drops = { { 4791, 69.01, 1, 5 }, { 7070, 22.07, 1, 1 }, { 7079, 19.87, 1, 1 }, { 7080, 8.45, 1, 1 }, { 248696, 0.78, 1, 1 }, { 281016, 0.63, 1, 1 } }, skin = nil }
+ns.MOBS[8520] = { name = "Plague Ravager", min = 55, max = 56, n = 51504, drops = { { 4791, 65.33, 1, 5 }, { 7070, 21.35, 1, 1 }, { 7079, 16.05, 1, 1 }, { 7080, 9.79, 1, 1 }, { 254130, 1.44, 1, 1 }, { 262890, 0.64, 1, 1 }, { 281018, 0.8, 1, 1 } }, skin = nil }
+ns.MOBS[8521] = { name = "Blighted Horror", min = 56, max = 57, n = 23264, drops = { { 4791, 65.66, 1, 5 }, { 5759, 0.5, 1, 1 }, { 7070, 18.3, 1, 1 }, { 7079, 19.8, 1, 1 }, { 7080, 13.28, 1, 1 }, { 10234, 0.5, 1, 1 }, { 248698, 0.75, 1, 1 } }, skin = nil }
+ns.MOBS[8522] = { name = "Plague Monstrosity", min = 57, max = 58, n = 23229, drops = { { 4791, 67.34, 1, 5 }, { 7070, 16.08, 1, 1 }, { 7079, 19.85, 1, 1 }, { 7080, 10.8, 1, 1 } }, skin = nil }
+ns.MOBS[8528] = { name = "Dread Weaver", min = 58, max = 59, n = 32040, drops = { { 7972, 7.18, 1, 1 }, { 8766, 2.78, 1, 1 }, { 8948, 4.79, 1, 1 }, { 12841, 22.08, 1, 1 }, { 14047, 35.52, 1, 3 } }, skin = nil }
+ns.MOBS[8532] = { name = "Diseased Flayer", min = 58, max = 59, n = 54888, drops = { { 6530, 20.83, 1, 1 }, { 7972, 6.36, 1, 1 }, { 8766, 2.05, 1, 1 }, { 8948, 4.55, 1, 1 }, { 12841, 22.5, 1, 1 }, { 14047, 35.76, 1, 3 } }, skin = nil }
+ns.MOBS[8542] = { name = "Death Singer", min = 57, max = 59, n = 48741, drops = { { 7972, 6.2, 1, 1 }, { 8766, 1.74, 1, 1 }, { 8948, 4.07, 1, 1 }, { 12841, 15.19, 1, 1 }, { 14047, 33.71, 1, 3 }, { 21935, 51.14, 1, 1 } }, skin = nil }
+ns.MOBS[8545] = { name = "Abomination", min = 59, max = 60, n = 10138, drops = { { 7972, 6.92, 1, 1 }, { 8766, 1.91, 1, 1 }, { 8948, 5.97, 1, 1 }, { 12841, 21.48, 1, 1 }, { 14047, 33.65, 1, 3 }, { 264227, 1.43, 1, 1 } }, skin = nil }
+ns.MOBS[8546] = { name = "Dark Adept", min = 58, max = 59, n = 23443, drops = { { 5759, 0.55, 1, 1 }, { 8766, 2.21, 1, 1 }, { 8932, 5.16, 1, 1 }, { 12841, 18.78, 1, 1 }, { 13499, 1.66, 1, 1 }, { 14047, 36.1, 1, 3 } }, skin = nil }
+ns.MOBS[8550] = { name = "Shadowmage", min = 59, max = 60, n = 22566, drops = { { 8766, 1.71, 1, 1 }, { 8932, 5.12, 1, 1 }, { 12841, 20.24, 1, 1 }, { 13499, 1.22, 1, 1 }, { 13816, 0.73, 1, 1 }, { 14047, 31.95, 1, 3 } }, skin = nil }
+ns.MOBS[8558] = { name = "Crypt Slayer", min = 58, max = 59, n = 42246, drops = { { 1074, 17.18, 1, 1 }, { 4337, 17.18, 1, 1 }, { 4585, 40.55, 1, 1 }, { 10285, 26.12, 1, 1 }, { 12841, 28.52, 1, 1 }, { 15276, 0.69, 1, 1 }, { 19441, 1.72, 1, 1 }, { 281018, 0.69, 1, 1 } }, skin = nil }
+ns.MOBS[256809] = { name = "Predatory Hyjal Stag", min = 57, max = 58, n = 3289, drops = { { 5119, 12.31, 1, 1 }, { 5120, 32.23, 1, 1 }, { 5471, 58.74, 1, 1 }, { 5566, 21.83, 1, 1 } }, skin = { { 8170, 46.92, 1, 1 }, { 8171, 2.6, 1, 1 }, { 248824, 2.39, 1, 1 }, { 248825, 46.02, 1, 1 }, { 249428, 2.08, 2, 3 } } }
+ns.MOB_POS[5982] = { 1419, 48.5, 18, 12 }
+ns.MOB_POS[5984] = { 1419, 46.5, 20.9, 31 }
+ns.MOB_POS[5985] = { 1419, 59.2, 42.6, 24 }
+ns.MOB_POS[5990] = { 1419, 56.8, 30.3, 24 }
+ns.MOB_POS[5991] = { 1419, 52.5, 38.8, 29 }
+ns.MOB_POS[5992] = { 1419, 60.4, 28.3, 23 }
+ns.MOB_POS[5993] = { 1419, 46.5, 35.9, 27 }
+ns.MOB_POS[6560] = { 1449, 73.1, 68.3, 15 }
+ns.MOB_POS[7040] = { 1428, 89, 37.3, 23 }
+ns.MOB_POS[7041] = { 1428, 89.1, 37.3, 21 }
+ns.MOB_POS[7042] = { 1428, 20, 48.1, 6 }
+ns.MOB_POS[7043] = { 1428, 30.9, 61.1, 13 }
+ns.MOB_POS[7044] = { 1428, 83.9, 61, 12 }
+ns.MOB_POS[7046] = { 1428, 29.4, 43.8, 4 }
+ns.MOB_POS[8519] = { 1423, 61.9, 81.1, 27 }
+ns.MOB_POS[8520] = { 1423, 60.8, 79, 34 }
+ns.MOB_POS[8521] = { 1423, 50.9, 49.9, 22 }
+ns.MOB_POS[8522] = { 1423, 50.8, 50.1, 24 }
+ns.MOB_POS[8528] = { 1423, 76.7, 50.3, 21 }
+ns.MOB_POS[8532] = { 1423, 66.2, 39.6, 28 }
+ns.MOB_POS[8542] = { 1423, 84.5, 43.1, 22 }
+ns.MOB_POS[8545] = { 1423, 37.6, 54.7, 20 }
+ns.MOB_POS[8546] = { 1423, 39.7, 50.5, 20 }
+ns.MOB_POS[8550] = { 1423, 40, 51, 12 }
+ns.MOB_POS[8558] = { 1423, 39.7, 50.4, 19 }
+ns.MOB_POS[256809] = { 2482, 33.2, 44, 13 }

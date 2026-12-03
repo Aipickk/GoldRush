@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- 7 new farm spots, from the WoW Forever gold guides of 2 December 2026, with their monsters, drops and coordinates from Wowhead Forever: the Fungal Vale and Noxious Glade camps (Eastern Plaguelands), the plague water elementals (Eastern Plaguelands), the Predatory Hyjal Stags for Fel Leather and Fel Hide (Mount Hyjal), the black dragonkin for Black Dragonscale (Burning Steppes), the quest items of the Blasted Lands, and the Stone Guardians (Un'Goro Crater).
+- The Mossflayer trolls are now named after Zul'Mashar, with the guides' tips (rares, chests, Powerful Mojo).
+- Dungeons view: new level 60 Protection Paladin run in the Scarlet Monastery (45 to 70 gold an hour for the guides).
+- New "To avoid" lines at the bottom of the Spots tab: Scarlet Monastery chests (they do not spawn), Mage big pulls, Dustwallow murlocs and Dun Morogh troggs, cloth turned into bandages, murlocs for Black Pearls, and the rare materials Mister Graphed sells in Riverglades. Hover one for the reason.
+- Black Lotus, Arcane Crystal and the other rare materials Mister Graphed sells for a fixed price are never valued above that price.
+
 ## 2.0.0
 
 - Bigger window (620 × 720), with seven tabs along the bottom. Drag its bottom right corner to make it bigger or smaller: everything inside is laid out again for the new size, which is kept (/gr reset gives back the first size).

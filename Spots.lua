@@ -200,6 +200,10 @@ function ns.SpotPos(spot)
     if spot.dungeon then
         return nil
     end
+    -- posMob: the monster that marks the spot best (one that lives only there).
+    if spot.posMob and ns.MobPos(spot.posMob) then
+        return ns.MobPos(spot.posMob)
+    end
     local best
     for _, npcID in ipairs(spot.mobs) do
         local pos = ns.MobPos(npcID)

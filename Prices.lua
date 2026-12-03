@@ -101,6 +101,12 @@ function ns.ItemValue(itemID)
     local vendor = ns.VendorPrice(itemID) or 0
     local auction = ns.AuctionPrice(itemID)
     local fromAuction = auction and math.floor(auction * (1 - AH_CUT)) or 0
+    -- Mister Graphed (Riverglades) sells some rare materials at a fixed
+    -- price: nobody pays more than that at the auction house.
+    local cap = ns.PRICE_CAP and ns.PRICE_CAP[itemID]
+    if cap and fromAuction > cap then
+        fromAuction = cap
+    end
     if fromAuction > vendor then
         return fromAuction, "ah"
     elseif vendor > 0 then

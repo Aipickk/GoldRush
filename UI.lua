@@ -711,6 +711,14 @@ local function SpotTooltip(row)
         return
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    if e.avoid then
+        GameTooltip:AddLine(L["AVOID_" .. e.avoid.key], 1, 0.82, 0)
+        GameTooltip:AddLine(L["AVOID_" .. e.avoid.key .. "_TEXT"], 1, 1, 1, true)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["AVOID_NOTE"], 0.7, 0.64, 0.55, true)
+        GameTooltip:Show()
+        return
+    end
     if e.dungeon then
         GameTooltip:AddLine(L["DUNGEON_" .. e.dungeon.key], 1, 0.82, 0)
         GameTooltip:AddLine(L["DUNGEON_" .. e.dungeon.key .. "_TEXT"], 1, 1, 1, true)
@@ -894,6 +902,12 @@ local function RefreshSpotsPage(page)
             entries[#entries + 1] = { dungeon = d }
         end
     end
+    -- Farms the guides advise against, at the bottom of the list.
+    for _, a in ipairs(ns.AVOID or {}) do
+        if a.views[view] then
+            entries[#entries + 1] = { avoid = a }
+        end
+    end
     for i, e in ipairs(entries) do
         local row = page.list:Row(i)
         row.entry = e
@@ -909,6 +923,11 @@ local function RefreshSpotsPage(page)
             end
             row.sub:SetText(best and string.format(L["FISHING_BEST"], ns.ColoredItem(best)) or "")
             row.extra:SetText(e.fishing.skill and string.format(L["FISHING_SKILL"], e.fishing.skill) or "")
+        elseif e.avoid then
+            row.name:SetText(L["AVOID_" .. e.avoid.key])
+            row.value:SetText("|cfff07a62" .. L["AVOID_TAG"] .. "|r")
+            row.sub:SetText(L["AVOID_" .. e.avoid.key .. "_SHORT"])
+            row.extra:SetText("")
         elseif e.dungeon then
             local d = e.dungeon
             row.name:SetText(L["DUNGEON_" .. d.key])
