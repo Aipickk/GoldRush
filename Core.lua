@@ -14,11 +14,13 @@ local DEFAULTS = {
     lockCounter = false,
     tooltip = true,
     autoPause = true,
-    spotsAll = false,
+    spotsView = "mine",
+    alertValue = 10000,
+    alertSound = true,
 }
 
 local function NewSession()
-    return { active = 0, money = 0, items = {}, started = time() }
+    return { active = 0, money = 0, items = {}, lootValue = 0, zones = {}, started = time() }
 end
 ns.NewSession = NewSession
 
@@ -31,10 +33,29 @@ local function InitDB()
             db[key] = value
         end
     end
+    if db.spotsAll ~= nil then
+        db.spotsView = db.spotsAll and "all" or "mine"
+        db.spotsAll = nil
+    end
     db.prices = db.prices or {}
     db.scans = db.scans or {}
+    db.history = db.history or {}
+    db.bargains = db.bargains or {}
+    db.vendorBuy = db.vendorBuy or {}
+    db.chars = db.chars or {}
+    db.instances = db.instances or {}
+    db.instances.entries = db.instances.entries or {}
+    db.instances.active = db.instances.active or {}
     char.session = char.session or NewSession()
     char.session.items = char.session.items or {}
+    char.session.zones = char.session.zones or {}
+    char.sessions = char.sessions or {}
+    char.days = char.days or {}
+    char.places = char.places or {}
+    char.recipes = char.recipes or {}
+    char.cooldowns = char.cooldowns or {}
+    char.bank = char.bank or {}
+    char.mail = char.mail or {}
     ns.db, ns.char = db, char
 end
 
@@ -108,6 +129,42 @@ function ns.Age(stamp)
         return string.format(L["AGE_H"], math.floor(age / 3600))
     end
     return string.format(L["AGE_D"], math.floor(age / 86400))
+end
+
+-- Local calendar day, "2026-12-02", and a day number for price history.
+function ns.Today(stamp)
+    return date("%Y-%m-%d", stamp or time())
+end
+
+function ns.DayNumber(stamp)
+    return math.floor((stamp or time()) / 86400)
+end
+
+-- "+12 %" / "-8 %".
+function ns.SignedPercent(ratio)
+    local pct = math.floor(ratio * 100 + 0.5)
+    return (pct > 0 and "+" or "") .. pct .. " %"
+end
+
+-- "2 h 05 min", "3 days" for longer waits.
+function ns.Wait(seconds)
+    seconds = math.max(0, seconds or 0)
+    if seconds >= 2 * 86400 then
+        return string.format(L["WAIT_DAYS"], math.floor(seconds / 86400 + 0.5))
+    end
+    return ns.Duration(seconds)
+end
+
+function ns.ItemIcon(itemID)
+    local icon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(itemID)
+    if not icon and GetItemIcon then
+        icon = GetItemIcon(itemID)
+    end
+    return icon or 134400
+end
+
+function ns.ItemIDFromLink(link)
+    return type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
 end
 
 function ns.Percent(chance)
@@ -283,6 +340,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "PLAYER_LOGIN" then
         ns.StartTracker()
         ns.StartPrices()
+        ns.StartInventory()
+        ns.StartCrafting()
+        ns.StartLedger()
+        ns.StartDungeons()
         ns.HookTooltips()
         ns.CreateUI()
     elseif event == "GET_ITEM_INFO_RECEIVED" or event == "ITEM_DATA_LOAD_RESULT" then
@@ -306,6 +367,19 @@ SlashCmdList["GOLDRUSH"] = function(msg)
         ns.ShowWindow("spots")
     elseif msg == "gather" or msg == "recolte" or msg == "récolte" then
         ns.ShowWindow("gather")
+    elseif msg == "sell" or msg == "vendre" then
+        ns.ShowWindow("sell")
+    elseif msg == "craft" or msg == "fabriquer" then
+        ns.ShowWindow("craft")
+    elseif msg == "market" or msg == "marche" or msg == "marché" then
+        ns.ShowWindow("market")
+    elseif msg == "ledger" or msg == "bilan" then
+        ns.ShowWindow("ledger")
+    elseif msg == "junk" or msg == "gris" then
+        ns.SellJunk()
+    elseif msg:match("^goal") or msg:match("^objectif") then
+        local amount = tonumber(msg:match("(%d+)"))
+        ns.SetGoal(amount and amount * 10000 or nil)
     elseif msg == "pause" then
         ns.TogglePause()
     elseif msg == "new" or msg == "nouvelle" then

@@ -1,12 +1,20 @@
 # Gold Rush
 
-**For World of Warcraft: Forever.** Gold Rush tells you how much gold you really make per hour, where to farm for your level with your own auction house prices, and what every item is worth.
+**For World of Warcraft: Forever.** Gold Rush tells you how much gold you really make per hour, where to farm for your level with your own auction house prices, what to sell and where, what to craft, which auctions are bargains, and how far you are from your gold goal.
 
 ## Features
 
 - **Farming session**: gold per hour from the coins you pick up and the value of everything you loot, with your farming time and your best loot. Pause it, start a new one, and it pauses on its own while you are away (/afk). Money from merchants, the auction house, the mail and trades is left out: only what the field gives you counts.
 - **Gold per hour counter**: a small bar on screen with your current rate. Shift + click pauses or resumes the session.
-- **Farm spots tab**: 31 open-world spots from level 8 to 60 (gnolls, elementals, owlbeasts, rocs, turtles, ogres, satyrs, devilsaurs, frostsabers...), ranked by what one kill is worth with your prices. Hover a spot for each monster, its level and its best drops with their chance and value. Skinning is counted when you have it, and shown apart when you don't. At level 55 and above, six dungeon runs with the gold per hour given by the guides.
+- **Farm spots tab**: 62 open-world spots from level 8 to 60 (gnolls, elementals, owlbeasts, rocs, turtles, ogres, satyrs, devilsaurs, frostsabers...), ranked by what one kill is worth with your prices. Hover a spot for each monster, its level and its best drops with their chance and value. Skinning is counted when you have it, and shown apart when you don't. Each spot shows the exact coordinates where the most of its monsters stand (from the Wowhead Forever maps); click it to put a waypoint there (TomTom when installed).
+- **Fishing**: in the Farm spots tab, 34 zones ranked by what one catch is worth with your prices.
+- **Dungeons**: in the Farm spots tab, 11 dungeons from Scarlet Monastery to Stratholme ranked by what a trash kill is worth with your prices, with their best drops, plus six level 60 dungeon runs with the gold per hour given by the guides. A counter shows your dungeon entries this hour: WoW Forever allows 5 per dungeon per hour.
+- **Loot alert**: a warning on screen and a sound when loot worth at least 1 gold (adjustable) or an epic item lies in the loot window.
+- **Sell tab**: every item of your bags, bank and mail (read when you open them), where it sells best and what it brings, with the totals on top. Items worth much more at the auction house than at a merchant are marked. Sell all your grey items in one click at a merchant.
+- **Craft tab**: the recipes of your professions (read when you open their window), with the cost of their materials and what the item sells for, sorted by profit. Materials already in your bags count for what selling them would bring, and the tab shows how many you can craft with them. Cooldowns (Transmute: Arcanite, Mooncloth...) with the time left, and a message when one that earns gold is ready.
+- **Market tab**: the bargains of your last full scan (items sold under what a merchant pays for them, or at 70% of their usual price or less) and the prices that moved the most.
+- **Price history**: the lowest price of each day is kept for 14 days; item tooltips show an arrow with the change against the usual price.
+- **Ledger tab**: a gold goal (for example 1000 for the epic mount) with the farming time left at your rate, the gold of all your characters with today's and this week's change, your best and last sessions, and your gold per hour by place and by day.
 - **Gathering tab**: herbs and ores with the skill needed, your own skill, what one unit sells for and the zones where they grow.
 - **Prices in tooltips**: the auction house price (and how old it is) and the merchant price of every item.
 - English and French.
@@ -24,13 +32,16 @@ The value of an item is what selling it brings: the lowest auction price minus t
 
 ## How the value of a spot is worked out
 
-For each monster, Gold Rush knows its loot as recorded on Wowhead Forever on 30 November 2026: each item, its chance to drop and how many drop at once. The value of one kill is the sum of chance × count × your price, averaged over the monsters of the spot. Coins dropped by monsters come on top. Prices move a lot on a young realm (Giant Eggs went from about 1 gold to 15 silver in a week), which is why the ranking uses your prices rather than numbers from a guide.
+For each monster, Gold Rush knows its loot as recorded on Wowhead Forever (30 November to 3 December 2026): each item, its chance to drop and how many drop at once. The value of one kill is the sum of chance × count × your price, averaged over the monsters of the spot (in dungeons, the monsters killed most often weigh the most; bosses are left out). Coins dropped by monsters come on top. Prices move a lot on a young realm (Giant Eggs went from about 1 gold to 15 silver in a week), which is why the ranking uses your prices rather than numbers from a guide.
 
 ## Commands
 
 - `/gr` or `/goldrush`: show or hide the window
 - `/gr spots`: farm spots
 - `/gr gather`: gathering
+- `/gr sell`, `/gr craft`, `/gr market`, `/gr ledger`: the other tabs
+- `/gr junk`: sell your grey items (at a merchant)
+- `/gr goal 1000`: set a gold goal of 1000 gold (`/gr goal` alone clears it)
 - `/gr pause`: pause or resume the session
 - `/gr new`: start a new session
 - `/gr counter`: show or hide the counter
@@ -41,7 +52,7 @@ For each monster, Gold Rush knows its loot as recorded on Wowhead Forever on 30 
 ## Minimap button and settings
 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
-- Gold Rush has its own page in the game menu: Options > AddOns > Gold Rush, with the counter, the tooltip prices and the pause while away.
+- Gold Rush has its own page in the game menu: Options > AddOns > Gold Rush, with the counter, the tooltip prices, the pause while away and the loot alert.
 
 ## Names in French
 
@@ -55,13 +66,21 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 
 # Ruée vers l'or
 
-**Pour World of Warcraft: Forever.** Ruée vers l'or te dit combien d'or tu gagnes vraiment par heure, où farmer à ton niveau avec tes propres prix de l'hôtel des ventes, et ce que vaut chaque objet.
+**Pour World of Warcraft: Forever.** Ruée vers l'or te dit combien d'or tu gagnes vraiment par heure, où farmer à ton niveau avec tes propres prix de l'hôtel des ventes, quoi vendre et où, quoi fabriquer, quelles ventes sont de bonnes affaires, et où tu en es de ton objectif d'or.
 
 ## Fonctions
 
 - **Session de farm** : or par heure à partir des pièces ramassées et de la valeur de tout ce que tu ramasses, avec ton temps de farm et ton meilleur butin. Mets-la en pause, commences-en une nouvelle, et elle se met en pause toute seule quand tu es absent (/afk). L'argent des marchands, de l'hôtel des ventes, du courrier et des échanges n'est pas compté : seulement ce que le terrain te rapporte.
 - **Compteur d'or par heure** : une petite barre à l'écran avec ton rythme du moment. Maj + clic met la session en pause ou la reprend.
-- **Onglet Endroits** : 31 endroits en extérieur du niveau 8 au niveau 60 (gnolls, élémentaires, œufs géants, rocs, tortues, ogres, satyres, diablosaures, sabres-de-givre...), classés selon ce que rapporte un monstre tué avec tes prix. Survole un endroit pour voir chaque monstre, son niveau et son meilleur butin avec sa chance et sa valeur. Le Dépeçage est compté si tu l'as, et affiché à part sinon. À partir du niveau 55, six parcours de donjon avec l'or par heure donné par les guides.
+- **Onglet Endroits** : 62 endroits en extérieur du niveau 8 au niveau 60 (gnolls, élémentaires, œufs géants, rocs, tortues, ogres, satyres, diablosaures, sabres-de-givre...), classés selon ce que rapporte un monstre tué avec tes prix. Survole un endroit pour voir chaque monstre, son niveau et son meilleur butin avec sa chance et sa valeur. Le Dépeçage est compté si tu l'as, et affiché à part sinon. Chaque endroit indique les coordonnées exactes où se trouvent le plus de ses monstres (cartes de Wowhead Forever) ; un clic dessus pose un repère sur ta carte (dans TomTom s'il est installé).
+- **Pêche** : dans l'onglet Endroits, 34 zones classées selon ce que rapporte une prise avec tes prix.
+- **Donjons** : dans l'onglet Endroits, 11 donjons du Monastère écarlate à Stratholme classés selon ce que rapporte un monstre tué (hors boss) avec tes prix, avec leur meilleur butin, et six parcours de donjon au niveau 60 avec l'or par heure donné par les guides. Un compteur montre tes entrées en donjon cette heure : WoW Forever en permet 5 par donjon et par heure.
+- **Alerte de butin** : un avertissement à l'écran et un son quand un butin d'au moins 1 po (réglable) ou un objet épique se trouve dans la fenêtre de butin.
+- **Onglet Vendre** : chaque objet de tes sacs, de ta banque et de ton courrier (lus quand tu les ouvres), où il se vend le mieux et ce qu'il rapporte, avec les totaux en haut. Les objets qui valent bien plus à l'hôtel des ventes que chez un marchand sont signalés. Vente de tous les objets gris en un clic chez un marchand.
+- **Onglet Fabriquer** : les recettes de tes métiers (lues quand tu ouvres leur fenêtre), avec le coût des composants et le prix de vente de l'objet, triées par bénéfice. Les composants déjà dans tes sacs comptent pour ce que leur vente rapporterait, et l'onglet montre combien tu peux en fabriquer avec. Temps de recharge (Transmutation : Arcanite, Étoffe lunaire...) avec le temps restant, et un message quand une recette rentable est prête.
+- **Onglet Marché** : les bonnes affaires de ton dernier scan complet (objets vendus moins cher que ce qu'en paie un marchand, ou à 70 % de leur prix habituel ou moins) et les prix qui ont le plus bougé.
+- **Historique des prix** : le prix le plus bas de chaque jour est gardé 14 jours ; l'infobulle des objets montre une flèche avec l'écart par rapport au prix habituel.
+- **Onglet Bilan** : un objectif d'or (par exemple 1000 pour la monture épique) avec le temps de farm restant à ton rythme, l'or de tous tes personnages avec la progression du jour et de la semaine, tes meilleures et dernières sessions, et ton or par heure par endroit et par jour.
 - **Onglet Récolte** : herbes et minerais avec la compétence requise, ta compétence, ce que rapporte une unité et les zones où les trouver.
 - **Prix dans l'infobulle** : le prix de l'hôtel des ventes (et son âge) et le prix du marchand de chaque objet.
 - Français et anglais.
@@ -79,13 +98,16 @@ La valeur d'un objet, c'est ce que sa vente rapporte : le prix le plus bas de l'
 
 ## Comment la valeur d'un endroit est calculée
 
-Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever l'a relevé le 30 novembre 2026 : chaque objet, sa chance de tomber et combien en tombent à la fois. La valeur d'un monstre tué est la somme de chance × nombre × ton prix, en moyenne sur les monstres de l'endroit. Les pièces lâchées par les monstres viennent en plus. Les prix bougent beaucoup sur un royaume jeune (l'Œuf géant est passé d'environ 1 pièce d'or à 15 pièces d'argent en une semaine), c'est pour ça que le classement utilise tes prix et pas les chiffres d'un guide.
+Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever l'a relevé (du 30 novembre au 3 décembre 2026) : chaque objet, sa chance de tomber et combien en tombent à la fois. La valeur d'un monstre tué est la somme de chance × nombre × ton prix, en moyenne sur les monstres de l'endroit (en donjon, les monstres les plus souvent tués comptent le plus ; les boss ne sont pas comptés). Les pièces lâchées par les monstres viennent en plus. Les prix bougent beaucoup sur un royaume jeune (l'Œuf géant est passé d'environ 1 pièce d'or à 15 pièces d'argent en une semaine), c'est pour ça que le classement utilise tes prix et pas les chiffres d'un guide.
 
 ## Commandes
 
 - `/gr` ou `/goldrush` : afficher ou cacher la fenêtre
 - `/gr endroits` : endroits de farm
 - `/gr recolte` : récolte
+- `/gr vendre`, `/gr fabriquer`, `/gr marche`, `/gr bilan` : les autres onglets
+- `/gr gris` : vendre tes objets gris (chez un marchand)
+- `/gr objectif 1000` : objectif de 1000 po (`/gr objectif` seul l'efface)
 - `/gr pause` : mettre en pause ou reprendre la session
 - `/gr nouvelle` : commencer une nouvelle session
 - `/gr compteur` : afficher ou cacher le compteur
@@ -96,7 +118,7 @@ Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever 
 ## Bouton de la minicarte et réglages
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
-- Ruée vers l'or a sa propre page dans le menu du jeu : Options > AddOns > Ruée vers l'or, avec le compteur, les prix dans l'infobulle et la pause pendant l'absence.
+- Ruée vers l'or a sa propre page dans le menu du jeu : Options > AddOns > Ruée vers l'or, avec le compteur, les prix dans l'infobulle, la pause pendant l'absence et l'alerte de butin.
 
 ## Noms en français
 

@@ -12,6 +12,9 @@ local L = ns.L
 
 local lastMoney
 local busy = {} -- windows open where money moves for other reasons
+local zone -- where the player farms, in the player's language
+local KEEP_DAYS = 60
+local KEEP_SESSIONS = 40
 
 local function Session()
     return ns.char.session
@@ -50,7 +53,99 @@ function ns.TogglePause()
     end
 end
 
+----------------------------------------------------------------------
+-- History: what the field gave each day and in each place, and the
+-- sessions that came before.
+----------------------------------------------------------------------
+
+local function CurrentZone()
+    local name = GetRealZoneText and GetRealZoneText()
+    if not name or name == "" then
+        name = GetZoneText and GetZoneText() or nil
+    end
+    return (name and name ~= "") and name or nil
+end
+
+function ns.CurrentZone()
+    return zone or CurrentZone()
+end
+
+local function DayEntry()
+    local days = ns.char.days
+    local key = ns.Today()
+    local d = days[key]
+    if not d then
+        d = { v = 0, s = 0 }
+        days[key] = d
+        -- Forget days older than two months.
+        local limit = ns.Today(time() - KEEP_DAYS * 86400)
+        for k in pairs(days) do
+            if k < limit then
+                days[k] = nil
+            end
+        end
+    end
+    return d
+end
+
+local function PlaceEntry()
+    local name = ns.CurrentZone()
+    if not name then
+        return nil
+    end
+    local p = ns.char.places[name]
+    if not p then
+        p = { v = 0, s = 0 }
+        ns.char.places[name] = p
+    end
+    return p
+end
+
+-- Adds a gain (coins, or the value of loot when it was looted) to the
+-- day and the place.
+local function AddGain(value)
+    if value <= 0 then
+        return
+    end
+    local d = DayEntry()
+    d.v = d.v + value
+    local p = PlaceEntry()
+    if p then
+        p.v = p.v + value
+    end
+end
+
+-- The place where the session spent the most time.
+local function MainZone(s)
+    local best, bestTime
+    for name, secs in pairs(s.zones or {}) do
+        if not bestTime or secs > bestTime then
+            best, bestTime = name, secs
+        end
+    end
+    return best
+end
+
+-- Keeps a finished session of at least five minutes.
+local function Archive(s)
+    if (s.active or 0) < 300 then
+        return
+    end
+    local total = ns.SessionValue()
+    local list = ns.char.sessions
+    table.insert(list, 1, { start = s.started, active = s.active, money = s.money, value = total,
+        zone = MainZone(s) })
+    while #list > KEEP_SESSIONS do
+        table.remove(list)
+    end
+end
+
+function ns.PastSessions()
+    return ns.char.sessions
+end
+
 function ns.ResetSession()
+    Archive(ns.char.session)
     ns.char.session = ns.NewSession()
     ns.Print(L["SESSION_NEW"])
     if ns.Refresh then
@@ -129,6 +224,7 @@ local function OnMoney()
     local now = GetMoney()
     if lastMoney and now > lastMoney and not Busy() and not ns.IsPaused() then
         Session().money = Session().money + (now - lastMoney)
+        AddGain(now - lastMoney)
         if ns.RefreshCounter then
             ns.RefreshCounter()
         end
@@ -144,6 +240,7 @@ local function OnLoot(text)
     if itemID then
         local items = Session().items
         items[itemID] = (items[itemID] or 0) + count
+        AddGain(ns.ItemValue(itemID) * count)
         if ns.RefreshCounter then
             ns.RefreshCounter()
         end
@@ -164,9 +261,65 @@ local function Tick()
     end
     if not s.paused then
         s.active = s.active + 1
+        local d = DayEntry()
+        d.s = d.s + 1
+        local p = PlaceEntry()
+        if p then
+            p.s = p.s + 1
+        end
+        if zone then
+            s.zones = s.zones or {}
+            s.zones[zone] = (s.zones[zone] or 0) + 1
+        end
     end
     if ns.RefreshCounter then
         ns.RefreshCounter()
+    end
+end
+
+----------------------------------------------------------------------
+-- Alert when something valuable lies in the loot window
+----------------------------------------------------------------------
+
+local alerted = {}
+
+local function Alert(itemID, quantity, value)
+    local text = string.format(L["ALERT_LOOT"], ns.ColoredItem(itemID) .. (quantity > 1 and (" x" .. quantity) or ""),
+        ns.Money(value))
+    if RaidNotice_AddMessage and RaidWarningFrame then
+        RaidNotice_AddMessage(RaidWarningFrame, text, ChatTypeInfo and ChatTypeInfo["RAID_WARNING"] or { r = 1, g = 0.82, b = 0 })
+    end
+    ns.Print(text)
+    if ns.db.alertSound ~= false and PlaySound then
+        pcall(PlaySound, (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959, "Master")
+    end
+end
+
+local function OnLootOpened()
+    local threshold = ns.db.alertValue or 0
+    if threshold <= 0 or not GetNumLootItems then
+        return
+    end
+    local now = GetTime()
+    for key, t in pairs(alerted) do
+        if now - t > 300 then
+            alerted[key] = nil
+        end
+    end
+    for slot = 1, GetNumLootItems() do
+        local itemID = GetLootSlotLink and ns.ItemIDFromLink(GetLootSlotLink(slot))
+        if itemID then
+            local _, _, quantity = GetLootSlotInfo(slot)
+            quantity = quantity or 1
+            local quality = ns.ItemQuality(itemID)
+            local value = ns.ItemValue(itemID) * quantity
+            local source = GetLootSourceInfo and GetLootSourceInfo(slot) or ""
+            local key = tostring(source) .. ":" .. itemID
+            if (value >= threshold or (quality or 0) >= 4) and not alerted[key] then
+                alerted[key] = now
+                Alert(itemID, quantity, value)
+            end
+        end
     end
 end
 
@@ -179,9 +332,13 @@ local BUSY_EVENTS = {
 
 function ns.StartTracker()
     lastMoney = GetMoney()
+    zone = CurrentZone()
     local f = CreateFrame("Frame")
     f:RegisterEvent("PLAYER_MONEY")
     f:RegisterEvent("CHAT_MSG_LOOT")
+    f:RegisterEvent("LOOT_OPENED")
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     for event in pairs(BUSY_EVENTS) do
         pcall(f.RegisterEvent, f, event)
     end
@@ -190,6 +347,10 @@ function ns.StartTracker()
             OnMoney()
         elseif event == "CHAT_MSG_LOOT" then
             OnLoot(arg1)
+        elseif event == "LOOT_OPENED" then
+            OnLootOpened()
+        elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+            zone = CurrentZone()
         else
             local b = BUSY_EVENTS[event]
             if b then

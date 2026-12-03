@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0
+
+- Bigger window, with seven tabs along the bottom.
+- Amounts show the game's gold, silver and copper coin icons instead of letters.
+- New Sell tab: every item of your bags, bank and mail, where it sells best (auction house or merchant) and what it brings. Items worth much more at the auction house are marked, and the totals of the bags, the bank and the mail are on top.
+- Sell all your grey items in one click at a merchant (button in the Sell tab and on the merchant window, or /gr junk).
+- New Craft tab: the recipes of your professions (read when their window is open), with the cost of their materials and what the item sells for, sorted by profit. Materials already in your bags are taken into account, and the tab shows how many you can craft with them.
+- Cooldowns: Transmute: Arcanite, Mooncloth and the other transmutes, with the time left, and a message in the chat when one that earns gold is ready.
+- New Market tab: bargains of your last full scan (items sold under what a merchant pays, or at 70% of their usual price or less) and the prices that moved the most.
+- Price history: the lowest price of each day is kept for 14 days. Item tooltips show an arrow with the change against the usual price.
+- New Ledger tab: gold goal (for example 1000 for the epic mount) with the farming time left at your rate, gold of all your characters with today's and this week's change, your best and last sessions, gold per hour by place and by day.
+- Farm spots: exact coordinates (from the Wowhead Forever maps) of the point where the most monsters of each spot stand, in the list and in the tooltip; click a spot to put a waypoint there (TomTom when installed).
+- Farm spots: 31 new open-world spots, 62 in all (Silithus scorpids, cultists, elementals and hives, Winterspring bears, chimaeras, owlbeasts, furbolgs and Hederine demons, Eastern and Western Plaguelands undead, Scarlet Crusade near Hearthglen, Un'Goro elementals and ravasaurs, Felwood elementals and furbolgs, Searing Gorge and Burning Steppes elementals, Tanaris and Desolace beasts, Stranglethorn tigers, Arathi kobolds, Duskwood wolves, Azshara giants, Jintha'Alor trolls...).
+- Farm spots: new Fishing view, the zones ranked by what one catch is worth with your prices (fish, chests and junk included, chances from Wowhead Forever).
+- Farm spots: new Dungeons view with 11 dungeons ranked by the value of a trash kill with your prices (drop chances from Wowhead Forever, 2 December 2026), the guides' dungeon runs, and a counter of your dungeon entries this hour (WoW Forever allows 5 per dungeon per hour).
+- Loot alert: a warning on screen and a sound when loot worth at least 1 gold (adjustable in the settings) or an epic item lies in the loot window.
+
 ## 1.2.3
 
 - French client: monster names are in French even when the game does not know the creature yet ("Gnoll Rivepatte" instead of "Riverpaw Gnoll").
@@ -38,6 +55,27 @@
 ---
 
 # Journal des modifications
+
+## 2.0.0
+
+- Fenêtre plus grande, avec sept onglets en bas.
+- Les montants s'affichent avec les icônes des pièces d'or, d'argent et de cuivre du jeu au lieu de « po », « pa », « pc ».
+- Nouvel onglet Vendre : chaque objet de tes sacs, de ta banque et de ton courrier, où il se vend le mieux (hôtel des ventes ou marchand) et ce qu'il rapporte. Les objets qui valent bien plus à l'hôtel des ventes sont signalés, et les totaux des sacs, de la banque et du courrier sont en haut.
+- Vente de tous les objets gris en un clic chez un marchand (bouton dans l'onglet Vendre et sur la fenêtre du marchand, ou /gr gris).
+- Nouvel onglet Fabriquer : les recettes de tes métiers (lues quand leur fenêtre est ouverte), avec le coût des composants et le prix de vente de l'objet, triées par bénéfice. Les composants déjà dans tes sacs sont pris en compte, et l'onglet montre combien tu peux en fabriquer avec.
+- Temps de recharge : Transmutation : Arcanite, Étoffe lunaire et les autres transmutations, avec le temps restant, et un message dans la discussion quand une recette rentable est prête.
+- Nouvel onglet Marché : les bonnes affaires de ton dernier scan complet (objets vendus moins cher que ce qu'en paie un marchand, ou à 70 % de leur prix habituel ou moins) et les prix qui ont le plus bougé.
+- Historique des prix : le prix le plus bas de chaque jour est gardé 14 jours. L'infobulle des objets montre une flèche avec l'écart par rapport au prix habituel.
+- Nouvel onglet Bilan : objectif d'or (par exemple 1000 pour la monture épique) avec le temps de farm restant à ton rythme, l'or de tous tes personnages avec la progression du jour et de la semaine, tes meilleures et dernières sessions, l'or par heure par endroit et par jour.
+- Endroits : coordonnées exactes (relevées sur les cartes de Wowhead Forever) du point où se trouvent le plus de monstres de chaque endroit, dans la liste et l'infobulle ; un clic sur un endroit pose un repère sur la carte (dans TomTom s'il est installé).
+- Endroits : 31 nouveaux endroits en extérieur, 62 en tout (scorpides, cultistes, élémentaires et ruches de Silithus, ours, chimères, chouettards, furbolgs et démons Hederine de Berceau-de-l'Hiver, morts-vivants des Maleterres, Croisade écarlate près d'Âtreval, élémentaires et ravasaures d'Un'Goro, élémentaires et furbolgs de Gangrebois, élémentaires de la gorge des Vents brûlants et des steppes Ardentes, bêtes de Tanaris et de Désolace, tigres de Strangleronce, kobolds d'Arathi, loups de Bois-de-la-Pénombre, géants d'Azshara, trolls de Jintha'Alor...).
+- Endroits : nouvelle vue Pêche, avec les zones classées selon ce que rapporte une prise avec tes prix (poissons, coffres et déchets compris, chances de Wowhead Forever).
+- Endroits : nouvelle vue Donjons avec 11 donjons classés selon la valeur d'un monstre tué (hors boss) avec tes prix (chances de butin de Wowhead Forever, 2 décembre 2026), les parcours de donjon des guides, et un compteur de tes entrées en donjon cette heure (WoW Forever en permet 5 par donjon et par heure).
+- Alerte de butin : un avertissement à l'écran et un son quand un butin d'au moins 1 po (réglable) ou un objet épique se trouve dans la fenêtre de butin.
+
+## 1.2.3
+
+- Client français : les noms des monstres sont en français même quand le jeu ne connaît pas encore la créature (« Gnoll Rivepatte » au lieu de « Riverpaw Gnoll »).
 
 ## 1.2.2
 

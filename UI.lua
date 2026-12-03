@@ -5,7 +5,7 @@ local L = ns.L
 -- Look and layout
 ----------------------------------------------------------------------
 
-local WIDTH, HEIGHT = 400, 570
+local WIDTH, HEIGHT = 540, 640
 local PAD = 14
 local INNER = WIDTH - PAD * 2
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -20,6 +20,23 @@ ns.OPTIONS = {
         { "OPT_LOCK", function() return ns.db.lockCounter end, function(v) ns.db.lockCounter = v end },
         { "OPT_TOOLTIP", function() return ns.db.tooltip end, function(v) ns.db.tooltip = v end },
         { "OPT_AUTOPAUSE", function() return ns.db.autoPause end, function(v) ns.db.autoPause = v end },
+        { "OPT_ALERT_SOUND", function() return ns.db.alertSound ~= false end, function(v) ns.db.alertSound = v end },
+    },
+    steppers = {
+        { "OPT_ALERT", function()
+            local v = ns.db.alertValue or 0
+            return v > 0 and ns.Money(v) or L["OFF"]
+        end, function(dir)
+            local steps = { 0, 2500, 5000, 10000, 20000, 50000, 100000, 250000 }
+            local now, index = ns.db.alertValue or 0, 1
+            for i, v in ipairs(steps) do
+                if v <= now then
+                    index = i
+                end
+            end
+            index = math.max(1, math.min(#steps, index + dir))
+            ns.db.alertValue = steps[index]
+        end },
     },
 }
 
@@ -98,6 +115,23 @@ local function Choose(buttons, key)
         b:SetBackdropColor(unpack(b.selected and C.tabOn or C.tabOff))
         b:SetBackdropBorderColor(unpack(b.selected and C.border or C.cardBorder))
     end
+end
+
+-- A row of filter buttons along the top of a page, saved in ns.db[dbKey].
+local function Filters(page, keys, labels, dbKey, y)
+    local gap = 6
+    local width = (INNER - gap * (#keys - 1)) / #keys
+    local buttons = {}
+    for i, key in ipairs(keys) do
+        local b = FlatButton(page, width, 22, labels[i], true)
+        b:SetPoint("TOPLEFT", (i - 1) * (width + gap), y or 0)
+        b:SetScript("OnClick", function()
+            ns.db[dbKey] = key
+            ns.Refresh()
+        end)
+        buttons[key] = b
+    end
+    return buttons
 end
 
 local function StatLine(parent, width)
@@ -216,13 +250,17 @@ end
 -- Window shell
 ----------------------------------------------------------------------
 
-local TABS = { "session", "spots", "gather" }
-local TABBAR = 52
+local TABS = { "session", "spots", "gather", "sell", "craft", "market", "ledger" }
+local TABBAR = 58
 local SHAPES = "Interface\\AddOns\\GoldRush\\Media\\Shapes\\"
 local TAB_ICONS = {
     session = "Interface\\Icons\\INV_Misc_Coin_01",
     spots = "Interface\\Icons\\INV_Misc_Map_01",
     gather = "Interface\\Icons\\INV_Misc_Herb_07",
+    sell = "Interface\\Icons\\INV_Misc_Bag_10",
+    craft = "Interface\\Icons\\Trade_BlackSmithing",
+    market = "Interface\\Icons\\INV_Misc_Spyglass_02",
+    ledger = "Interface\\Icons\\INV_Misc_Book_09",
 }
 
 local function BuildShell()
@@ -293,11 +331,11 @@ local function BuildShell()
         tab.key = key
         tab.coin = tab:CreateTexture(nil, "BACKGROUND", nil, 1)
         tab.coin:SetTexture(SHAPES .. "Disc")
-        tab.coin:SetSize(32, 32)
-        tab.coin:SetPoint("LEFT", 16, 0)
+        tab.coin:SetSize(30, 30)
+        tab.coin:SetPoint("TOP", 0, -6)
         tab.coin:SetVertexColor(unpack(C.gold))
         tab.icon = tab:CreateTexture(nil, "ARTWORK")
-        tab.icon:SetSize(24, 24)
+        tab.icon:SetSize(22, 22)
         tab.icon:SetPoint("CENTER", tab.coin, "CENTER")
         tab.icon:SetTexture(TAB_ICONS[key])
         if tab.icon.SetMask then
@@ -307,10 +345,11 @@ local function BuildShell()
         end
         tab.ring = tab:CreateTexture(nil, "OVERLAY")
         tab.ring:SetTexture(SHAPES .. "RingThin")
-        tab.ring:SetSize(32, 32)
+        tab.ring:SetSize(30, 30)
         tab.ring:SetPoint("CENTER", tab.coin, "CENTER")
         tab.label = Text(tab, "GameFontNormalSmall", C.muted)
-        tab.label:SetPoint("LEFT", tab.coin, "RIGHT", 8, 0)
+        tab.label:SetPoint("TOP", tab.coin, "BOTTOM", 0, -3)
+        tab.label:SetJustifyH("CENTER")
         tab.label:SetText(L["TAB_" .. key:upper()])
         tab:SetScript("OnClick", function(self)
             ns.SelectTab(self.key)
@@ -599,13 +638,30 @@ local function SpotTooltip(row)
         return
     end
     local spot = e.spot
-    GameTooltip:AddLine(L["SPOT_" .. spot.key], 1, 0.82, 0)
+    GameTooltip:AddLine(ns.SpotName(spot), 1, 0.82, 0)
     GameTooltip:AddLine(ns.ZoneName(spot.zone) .. " · " .. string.format(L["LEVELS"], spot.min, spot.max), 1, 1, 1)
-    for _, npcID in ipairs(spot.mobs) do
+    if spot.dungeon then
+        GameTooltip:AddLine(" ")
+        for _, npcID in ipairs(spot.mobs) do
+            local mob = ns.MOBS[npcID]
+            local loot, skin = ns.MobValue(npcID)
+            GameTooltip:AddDoubleLine(ns.MobName(npcID) .. " |cffaaaaaa(" .. mob.min .. "-" .. mob.max .. ")|r",
+                ns.Money(loot + (ns.CanSkin() and skin or 0)), 1, 1, 1, 1, 1, 1)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["DUNGEON_BEST_DROPS"], 1, 0.82, 0)
+        for _, d in ipairs(ns.SpotTopDrops(spot, 6)) do
+            GameTooltip:AddDoubleLine("   " .. ns.ColoredItem(d.id) .. " |cffaaaaaa" .. ns.Percent(d.chance) .. "|r",
+                ns.Money(d.unit), 1, 1, 1, 0.9, 0.9, 0.9)
+        end
+    end
+    for _, npcID in ipairs(spot.dungeon and {} or spot.mobs) do
         local mob = ns.MOBS[npcID]
         local loot, skin = ns.MobValue(npcID)
         GameTooltip:AddLine(" ")
-        GameTooltip:AddDoubleLine(ns.MobName(npcID) .. " |cffaaaaaa(" .. mob.min .. "-" .. mob.max .. ")|r",
+        local pos = ns.MobPos(npcID)
+        GameTooltip:AddDoubleLine(ns.MobName(npcID) .. " |cffaaaaaa(" .. mob.min .. "-" .. mob.max .. ")|r"
+            .. (pos and (" |cff80c8ff" .. ns.PosText(pos) .. "|r") or ""),
             ns.Money(loot) .. (skin > 0 and (" |cffaaaaaa+ " .. ns.Money(skin, true) .. "|r") or ""), 1, 1, 1, 1, 1, 1)
         for _, d in ipairs(ns.TopDrops(npcID, 4)) do
             GameTooltip:AddDoubleLine("   " .. ns.ColoredItem(d.id) .. " |cffaaaaaa" .. ns.Percent(d.chance)
@@ -613,7 +669,10 @@ local function SpotTooltip(row)
         end
     end
     GameTooltip:AddLine(" ")
-    if spot.elite then
+    if spot.dungeon then
+        local count = ns.InstanceEntries(ns.ZoneName(spot.zone))
+        GameTooltip:AddLine(string.format(L["NOTE_DUNGEON"], count, ns.INSTANCE_LIMIT), 1, 0.7, 0.4, true)
+    elseif spot.elite then
         GameTooltip:AddLine(L["NOTE_ELITE"], 1, 0.5, 0.4, true)
     end
     if spot.contested then
@@ -625,26 +684,55 @@ local function SpotTooltip(row)
     if e.unknown > 0 then
         GameTooltip:AddLine(string.format(L["UNKNOWN_PRICES"], e.unknown), 0.7, 0.64, 0.55, true)
     end
+    if ns.SpotPos(spot) then
+        GameTooltip:AddLine(L["WAYPOINT_HINT"], 0.5, 0.78, 1, true)
+    end
     GameTooltip:AddLine(L["SPOT_FOOTNOTE"], 0.7, 0.64, 0.55, true)
+    GameTooltip:Show()
+end
+
+local function FishingTooltip(row)
+    local z = row.entry and row.entry.fishing
+    if not z then
+        return
+    end
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(ns.ZoneName(z.zone), 1, 0.82, 0)
+    GameTooltip:AddLine(string.format(L["FISHING_PER_CATCH"], ns.Money(row.entry.value)), 1, 1, 1)
+    GameTooltip:AddLine(" ")
+    local items = {}
+    for _, it in ipairs(z.items) do
+        local unit = ns.ItemValue(it[1])
+        items[#items + 1] = { id = it[1], chance = it[2], unit = unit, part = it[2] * unit }
+    end
+    table.sort(items, function(a, b) return a.part > b.part end)
+    for i = 1, math.min(10, #items) do
+        local d = items[i]
+        GameTooltip:AddDoubleLine("   " .. ns.ColoredItem(d.id) .. " |cffaaaaaa" .. ns.Percent(d.chance) .. "|r",
+            ns.Money(d.unit), 1, 1, 1, 0.9, 0.9, 0.9)
+    end
+    GameTooltip:AddLine(" ")
+    if row.entry.unknown > 0 then
+        GameTooltip:AddLine(string.format(L["UNKNOWN_PRICES"], row.entry.unknown), 0.7, 0.64, 0.55, true)
+    end
+    GameTooltip:AddLine(L["FISHING_NOTE"], 0.7, 0.64, 0.55, true)
     GameTooltip:Show()
 end
 
 local function BuildSpotsPage()
     local page = CreateFrame("Frame", nil, ui.body)
     page:SetAllPoints()
-    local half = (INNER - 6) / 2
-    page.filter = {}
-    for i, key in ipairs({ "mine", "all" }) do
-        local b = FlatButton(page, half, 22, key == "mine" and L["SPOTS_MINE"] or L["SPOTS_ALL"], true)
-        b:SetPoint("TOPLEFT", (i - 1) * (half + 6), 0)
-        b:SetScript("OnClick", function()
-            ns.db.spotsAll = (key == "all")
-            ns.Refresh()
-        end)
-        page.filter[key] = b
-    end
+    page.filter = Filters(page, { "mine", "all", "dungeons", "fishing" },
+        { L["SPOTS_MINE"], L["SPOTS_ALL"], L["SPOTS_DUNGEONS"], L["SPOTS_FISHING"] }, "spotsView")
     page.hint = Text(page, "GameFontHighlightSmall", C.muted, INNER)
     page.hint:SetPoint("TOPLEFT", 0, -28)
+
+    -- Dungeon entries of the hour (Dungeons view).
+    page.instances = Box(page, { C.gold[1], C.gold[2], C.gold[3], 0.06 }, C.cardBorder)
+    page.instances:SetPoint("TOPLEFT", 0, -58)
+    page.instances:SetSize(INNER, 40)
+    page.instances.text = Text(page.instances, "GameFontHighlightSmall", C.text, INNER - 20)
+    page.instances.text:SetPoint("LEFT", 10, 0)
 
     page.list = ScrollList(page, ROW, function(row)
         row.name = Text(row, "GameFontHighlight", C.text)
@@ -659,9 +747,20 @@ local function BuildSpotsPage()
         row.extra:SetPoint("BOTTOMRIGHT", -6, 4)
         row.extra:SetJustifyH("RIGHT")
         row.sub:SetPoint("RIGHT", row.extra, "LEFT", -8, 0)
-        HoverRow(row, SpotTooltip)
+        HoverRow(row, function(self)
+            if self.entry and self.entry.fishing then
+                FishingTooltip(self)
+            else
+                SpotTooltip(self)
+            end
+        end)
+        -- Click: waypoint on the spot.
+        row:SetScript("OnMouseUp", function(self, button)
+            if button == "LeftButton" and self.entry and self.entry.spot then
+                ns.SpotWaypoint(self.entry.spot)
+            end
+        end)
     end)
-    page.list:SetPoint("TOPLEFT", 0, -60)
     page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
     return page
 end
@@ -671,15 +770,44 @@ local function ClassName(classFile)
     return (names and names[classFile]) or classFile
 end
 
-local function RefreshSpotsPage(page)
-    local all = ns.db.spotsAll == true
-    Choose(page.filter, all and "all" or "mine")
-    local level = UnitLevel and UnitLevel("player") or 60
-    local skinning = ns.CanSkin()
-    page.hint:SetText(skinning and L["SPOTS_HINT_SKIN"] or L["SPOTS_HINT"])
+local function InstanceText()
+    local list = ns.InstanceSummary()
+    if #list == 0 then
+        return string.format(L["INSTANCES_NONE"], ns.INSTANCE_LIMIT)
+    end
+    local parts = {}
+    for _, e in ipairs(list) do
+        local color = e.count >= ns.INSTANCE_LIMIT and "|cffff7766" or "|cffffd24a"
+        local part = e.name .. " " .. color .. e.count .. "/" .. ns.INSTANCE_LIMIT .. "|r"
+        if e.count >= ns.INSTANCE_LIMIT then
+            part = part .. " " .. string.format(L["INSTANCE_NEXT"], ns.Duration(e.wait))
+        end
+        parts[#parts + 1] = part
+    end
+    return L["INSTANCES_HOUR"] .. " " .. table.concat(parts, " · ")
+end
+ns.InstanceText = InstanceText
 
-    local entries = ns.SpotList(all)
-    if all or level >= 55 then
+local function RefreshSpotsPage(page)
+    local view = ns.db.spotsView or "mine"
+    Choose(page.filter, view)
+    local skinning = ns.CanSkin()
+    local dungeons = view == "dungeons"
+    if view == "fishing" then
+        page.hint:SetText(L["SPOTS_HINT_FISHING"])
+    else
+        page.hint:SetText(dungeons and L["SPOTS_HINT_DUNGEONS"] or (skinning and L["SPOTS_HINT_SKIN"] or L["SPOTS_HINT"]))
+    end
+    page.instances:SetShown(dungeons)
+    page.list:ClearAllPoints()
+    page.list:SetPoint("TOPLEFT", 0, dungeons and -104 or -60)
+    page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+    if dungeons then
+        page.instances.text:SetText(InstanceText())
+    end
+
+    local entries = view == "fishing" and ns.FishingList() or ns.SpotList(view)
+    if dungeons then
         for _, d in ipairs(ns.DUNGEONS) do
             entries[#entries + 1] = { dungeon = d }
         end
@@ -687,7 +815,19 @@ local function RefreshSpotsPage(page)
     for i, e in ipairs(entries) do
         local row = page.list:Row(i)
         row.entry = e
-        if e.dungeon then
+        if e.fishing then
+            row.name:SetText(ns.ZoneName(e.fishing.zone))
+            row.value:SetText(ns.Money(e.value) .. " |cffaaaaaa" .. L["PER_CATCH"] .. "|r")
+            local best, bestPart = nil, -1
+            for _, it in ipairs(e.fishing.items) do
+                local part = it[2] * ns.ItemValue(it[1])
+                if part > bestPart then
+                    best, bestPart = it[1], part
+                end
+            end
+            row.sub:SetText(best and string.format(L["FISHING_BEST"], ns.ColoredItem(best)) or "")
+            row.extra:SetText(e.fishing.skill and string.format(L["FISHING_SKILL"], e.fishing.skill) or "")
+        elseif e.dungeon then
             local d = e.dungeon
             row.name:SetText(L["DUNGEON_" .. d.key])
             row.value:SetText(string.format(L["GOLD_PER_HOUR_GUIDE"], d.gold))
@@ -695,10 +835,13 @@ local function RefreshSpotsPage(page)
             row.extra:SetText(L["FROM_GUIDES"])
         else
             local spot = e.spot
-            row.name:SetText(L["SPOT_" .. spot.key])
+            row.name:SetText(ns.SpotName(spot))
             row.value:SetText(ns.Money(e.total) .. " |cffaaaaaa" .. L["PER_KILL"] .. "|r")
-            row.sub:SetText(ns.ZoneName(spot.zone) .. " · " .. string.format(L["LEVELS"], spot.min, spot.max)
-                .. (spot.elite and (" · " .. L["ELITE"]) or ""))
+            local pos = ns.SpotPos(spot)
+            row.sub:SetText((spot.dungeon and (L["DUNGEON_TAG_SHORT"] .. " · ") or (ns.ZoneName(spot.zone)
+                .. (pos and (" |cff80c8ff" .. ns.PosText(pos) .. "|r") or "") .. " · "))
+                .. string.format(L["LEVELS"], spot.min, spot.max)
+                .. ((spot.elite and not spot.dungeon) and (" · " .. L["ELITE"]) or ""))
             if e.skin > 0 and not skinning then
                 row.extra:SetText(string.format(L["WITH_SKINNING"], ns.Money(e.skin, true)))
             elseif e.skin > 0 then
@@ -708,7 +851,7 @@ local function RefreshSpotsPage(page)
             end
         end
     end
-    page.list:Finish(#entries, L["SPOTS_EMPTY"])
+    page.list:Finish(#entries, view == "fishing" and L["FISHING_EMPTY"] or L["SPOTS_EMPTY"])
 end
 
 ----------------------------------------------------------------------
@@ -787,6 +930,521 @@ local function RefreshGatherPage(page)
 end
 
 ----------------------------------------------------------------------
+-- Rows with an icon and two lines, for the new tabs
+----------------------------------------------------------------------
+
+local function IconRow(row)
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(24, 24)
+    row.icon:SetPoint("LEFT", 4, 0)
+    row.name = Text(row, "GameFontHighlight", C.text)
+    row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 7, 1)
+    row.value = Text(row, "GameFontHighlight", C.gold)
+    row.value:SetPoint("TOPRIGHT", -6, -3)
+    row.value:SetJustifyH("RIGHT")
+    row.name:SetPoint("RIGHT", row.value, "LEFT", -8, 0)
+    row.sub = Text(row, "GameFontDisableSmall", C.muted)
+    row.sub:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 7, -1)
+    row.extra = Text(row, "GameFontDisableSmall", C.muted)
+    row.extra:SetPoint("BOTTOMRIGHT", -6, 4)
+    row.extra:SetJustifyH("RIGHT")
+    row.sub:SetPoint("RIGHT", row.extra, "LEFT", -8, 0)
+end
+
+local function SetIcon(row, texture, gray)
+    if texture then
+        row.icon:SetTexture(texture)
+        row.icon:SetDesaturated(gray and true or false)
+        row.icon:Show()
+        row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 7, 1)
+        row.sub:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 7, -1)
+    else
+        row.icon:Hide()
+        row.name:SetPoint("TOPLEFT", 6, -3)
+        row.sub:SetPoint("BOTTOMLEFT", 6, 4)
+    end
+end
+
+-- A heading row inside a list.
+local function Heading(row, text)
+    SetIcon(row, nil)
+    row.name:SetText("|cffffd24a" .. text .. "|r")
+    row.value:SetText("")
+    row.sub:SetText("")
+    row.extra:SetText("")
+    row.entry = nil
+end
+
+local function ItemTooltip(row, extra)
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:SetItemByID(row.itemID)
+    if extra then
+        GameTooltip:AddLine(" ")
+        extra()
+    end
+    GameTooltip:Show()
+end
+
+local function Card(page, height)
+    local card = Box(page, { C.gold[1], C.gold[2], C.gold[3], 0.06 }, C.cardBorder)
+    card:SetSize(INNER, height)
+    return card
+end
+
+----------------------------------------------------------------------
+-- What to sell
+----------------------------------------------------------------------
+
+local PLACE_LABEL = { bags = "SELL_BAGS", bank = "SELL_BANK", mail = "SELL_MAIL" }
+
+local function SellTooltip(row)
+    local a = row.entry
+    if not (a and row.itemID) then
+        return
+    end
+    ItemTooltip(row, function()
+        GameTooltip:AddDoubleLine(L["SELL_AT_AH"], a.auction > 0 and ns.Money(a.auction) or "-", 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddDoubleLine(L["SELL_AT_VENDOR"], a.vendor > 0 and ns.Money(a.vendor) or "-", 1, 0.82, 0, 1, 1, 1)
+        if a.bound then
+            GameTooltip:AddLine(L["SELL_BOUND"], 0.8, 0.8, 0.8, true)
+        end
+        GameTooltip:AddLine(L["SELL_AH_NOTE"], 0.7, 0.64, 0.55, true)
+    end)
+end
+
+local function BuildSellPage()
+    local page = CreateFrame("Frame", nil, ui.body)
+    page:SetAllPoints()
+    page.card = Card(page, 50)
+    page.card:SetPoint("TOPLEFT", 0, 0)
+    page.cols = {}
+    local third = INNER / 3
+    for i, key in ipairs({ "bags", "bank", "mail" }) do
+        local f = CreateFrame("Frame", nil, page.card)
+        f:SetSize(third, 40)
+        f:SetPoint("TOPLEFT", (i - 1) * third, -5)
+        f.label = Text(f, "GameFontHighlightSmall", C.muted)
+        f.label:SetPoint("TOP", 0, -2)
+        f.value = Text(f, "GameFontHighlight", C.text)
+        f.value:SetPoint("TOP", f.label, "BOTTOM", 0, -4)
+        page.cols[key] = f
+    end
+    page.junk = FlatButton(page, INNER, 26, "", true)
+    page.junk:SetPoint("TOPLEFT", page.card, "BOTTOMLEFT", 0, -8)
+    page.junk:SetScript("OnClick", function()
+        ns.SellJunk()
+    end)
+    page.filter = Filters(page, { "bags", "bank", "mail", "all" },
+        { L["SELL_BAGS"], L["SELL_BANK"], L["SELL_MAIL"], L["SELL_ALL"] }, "sellView", -92)
+    page.list = ScrollList(page, ROW, function(row)
+        IconRow(row)
+        HoverRow(row, SellTooltip)
+    end)
+    page.list:SetPoint("TOPLEFT", 0, -120)
+    page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+    return page
+end
+
+local function RefreshSellPage(page)
+    local view = ns.db.sellView or "bags"
+    Choose(page.filter, view)
+    local list, totals = ns.SellList(view)
+    local bankTime, mailTime = ns.InventoryTimes()
+    for key, f in pairs(page.cols) do
+        f.label:SetText(L[PLACE_LABEL[key]])
+        if key == "bank" and not bankTime then
+            f.value:SetText("|cffaaaaaa" .. L["SELL_OPEN_BANK"] .. "|r")
+        elseif key == "mail" and not mailTime then
+            f.value:SetText("|cffaaaaaa" .. L["SELL_OPEN_MAIL"] .. "|r")
+        else
+            f.value:SetText(ns.Money(totals[key]))
+        end
+    end
+    if totals.junkCount > 0 then
+        page.junk.label:SetText(string.format(ns.AtMerchant() and L["JUNK_SELL"] or L["JUNK_GO"], totals.junkCount,
+            ns.Money(totals.junk)))
+    else
+        page.junk.label:SetText(L["JUNK_EMPTY"])
+    end
+    local shown = math.min(#list, 120)
+    for i = 1, shown do
+        local a, row = list[i], page.list:Row(i)
+        row.entry, row.itemID = a, a.id
+        SetIcon(row, ns.ItemIcon(a.id))
+        row.name:SetText(ns.ColoredItem(a.id) .. (a.count > 1 and (" x" .. a.count) or ""))
+        row.value:SetText(ns.Money(a.total))
+        local where
+        if a.where == "ah" then
+            where = "|cffffd24a" .. string.format(L["SELL_WHERE_AH"], ns.Money(a.unit, true)) .. "|r"
+            if a.vendor > 0 then
+                where = where .. "  " .. string.format(L["SELL_VS_VENDOR"], ns.Money(a.vendor, true))
+            end
+        else
+            where = string.format(L["SELL_WHERE_VENDOR"], ns.Money(a.unit, true))
+        end
+        row.sub:SetText(where)
+        local tag = view == "all" and L[PLACE_LABEL[a.place]] or ""
+        if a.better then
+            tag = "|cff80d873" .. L["SELL_BETTER"] .. "|r" .. (tag ~= "" and (" · " .. tag) or "")
+        end
+        row.extra:SetText(tag)
+    end
+    local empty = L["SELL_EMPTY"]
+    if view == "bank" and not bankTime then
+        empty = L["SELL_BANK_HINT"]
+    elseif view == "mail" and not mailTime then
+        empty = L["SELL_MAIL_HINT"]
+    end
+    page.list:Finish(shown, empty)
+end
+
+----------------------------------------------------------------------
+-- What to craft
+----------------------------------------------------------------------
+
+local SOURCE_LABEL = { bags = "SRC_BAGS", ah = "SRC_AH", merchant = "SRC_MERCHANT", estimate = "SRC_ESTIMATE" }
+
+local function CraftTooltip(row)
+    local e = row.entry
+    if not (e and row.itemID) then
+        return
+    end
+    ItemTooltip(row, function()
+        GameTooltip:AddLine(e.prof, 1, 0.82, 0)
+        for _, part in ipairs(e.parts) do
+            local src = part.source and L[SOURCE_LABEL[part.source]] or "?"
+            GameTooltip:AddDoubleLine(part.need .. " x " .. ns.ColoredItem(part.id) .. " |cffaaaaaa(" .. src .. ", "
+                .. string.format(L["CRAFT_HAVE"], part.have) .. ")|r", ns.Money(part.unit * part.need), 1, 1, 1, 1, 1, 1)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine(L["CRAFT_COST"], ns.Money(e.cost), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddDoubleLine(string.format(L["CRAFT_SELLS"], e.made), ns.Money(e.value), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddDoubleLine(L["CRAFT_PROFIT"], ns.Money(e.profit), 1, 0.82, 0,
+            e.profit >= 0 and 0.5 or 0.95, e.profit >= 0 and 0.85 or 0.45, e.profit >= 0 and 0.45 or 0.4)
+        GameTooltip:AddLine(L["CRAFT_NOTE"], 0.7, 0.64, 0.55, true)
+    end)
+end
+
+local function BuildCraftPage()
+    local page = CreateFrame("Frame", nil, ui.body)
+    page:SetAllPoints()
+    page.filter = Filters(page, { "profit", "all", "cooldowns" },
+        { L["CRAFT_PROFITABLE"], L["CRAFT_ALL"], L["CRAFT_COOLDOWNS"] }, "craftView")
+    page.hint = Text(page, "GameFontHighlightSmall", C.muted, INNER)
+    page.hint:SetPoint("TOPLEFT", 0, -28)
+    page.list = ScrollList(page, ROW, function(row)
+        IconRow(row)
+        HoverRow(row, CraftTooltip)
+    end)
+    page.list:SetPoint("TOPLEFT", 0, -60)
+    page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+    return page
+end
+
+local function ProfitText(profit)
+    return (profit >= 0 and "|cff80d873+" or "|cffff7766") .. ns.Money(profit, true) .. "|r"
+end
+
+local function RefreshCraftPage(page)
+    local view = ns.db.craftView or "profit"
+    Choose(page.filter, view)
+    local profs = ns.Professions()
+    if #profs == 0 then
+        page.hint:SetText(L["CRAFT_HINT_NONE"])
+    else
+        local names = {}
+        for _, p in ipairs(profs) do
+            names[#names + 1] = p.name .. " (" .. ns.Age(p.t) .. ")"
+        end
+        page.hint:SetText(string.format(L["CRAFT_HINT"], table.concat(names, ", ")))
+    end
+    local list = view == "cooldowns" and ns.CooldownList() or ns.CraftList(view == "profit")
+    local shown = math.min(#list, 150)
+    for i = 1, shown do
+        local e, row = list[i], page.list:Row(i)
+        row.entry, row.itemID = e, e.r.item
+        SetIcon(row, ns.ItemIcon(e.r.item))
+        local made = e.made > 1 and (" x" .. (e.r.min == e.r.max and e.r.min or (e.r.min .. "-" .. e.r.max))) or ""
+        row.name:SetText(ns.ColoredItem(e.r.item) .. made)
+        row.value:SetText(ProfitText(e.profit))
+        row.sub:SetText(string.format(L["CRAFT_LINE"], ns.Money(e.cost, true), ns.Money(e.value, true)))
+        if view == "cooldowns" then
+            row.extra:SetText(e.wait <= 0 and ("|cff80d873" .. L["CD_READY_SHORT"] .. "|r")
+                or string.format(L["CD_IN"], ns.Wait(e.wait)))
+        elseif e.canMake > 0 then
+            row.extra:SetText("|cff80d873" .. string.format(L["CRAFT_CAN"], e.canMake) .. "|r")
+        else
+            row.extra:SetText(e.prof)
+        end
+    end
+    local empty = view == "cooldowns" and L["CD_EMPTY"] or (#profs == 0 and L["CRAFT_EMPTY_NONE"] or L["CRAFT_EMPTY"])
+    page.list:Finish(shown, empty)
+end
+
+----------------------------------------------------------------------
+-- Market: bargains and price moves
+----------------------------------------------------------------------
+
+local function MarketTooltip(row)
+    local e = row.entry
+    if not (e and row.itemID) then
+        return
+    end
+    ItemTooltip(row, function()
+        if e.kind then
+            GameTooltip:AddLine(e.kind == "vendor" and L["DEAL_VENDOR_TIP"] or L["DEAL_RESALE_TIP"], 1, 1, 1, true)
+            GameTooltip:AddDoubleLine(L["DEAL_COST"], ns.Money(e.cost), 1, 0.82, 0, 1, 1, 1)
+            GameTooltip:AddDoubleLine(L["DEAL_PROFIT"], ns.Money(e.profit), 1, 0.82, 0, 0.5, 0.85, 0.45)
+        end
+        local hist = ns.PriceHistory(e.id)
+        if hist and #hist >= 4 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L["HISTORY"], 1, 0.82, 0)
+            local first = math.max(1, #hist - 13)
+            if first % 2 == 0 then
+                first = first + 1
+            end
+            for i = first, #hist, 2 do
+                GameTooltip:AddDoubleLine(date("%d/%m", hist[i] * 86400 + 43200), ns.Money(hist[i + 1]),
+                    0.8, 0.8, 0.8, 1, 1, 1)
+            end
+        end
+        GameTooltip:AddLine(L["MARKET_NOTE"], 0.7, 0.64, 0.55, true)
+    end)
+end
+
+local function BuildMarketPage()
+    local page = CreateFrame("Frame", nil, ui.body)
+    page:SetAllPoints()
+    page.filter = Filters(page, { "deals", "moves" }, { L["MARKET_DEALS"], L["MARKET_MOVES"] }, "marketView")
+    page.hint = Text(page, "GameFontHighlightSmall", C.muted, INNER)
+    page.hint:SetPoint("TOPLEFT", 0, -28)
+    page.list = ScrollList(page, ROW, function(row)
+        IconRow(row)
+        HoverRow(row, MarketTooltip)
+    end)
+    page.list:SetPoint("TOPLEFT", 0, -60)
+    page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+    return page
+end
+
+local function RefreshMarketPage(page)
+    local view = ns.db.marketView or "deals"
+    Choose(page.filter, view)
+    local count = 0
+    if view == "deals" then
+        local list, stamp = ns.Bargains()
+        page.hint:SetText(stamp and string.format(L["DEALS_HINT"], ns.Age(stamp)) or L["DEALS_HINT_NONE"])
+        for i, e in ipairs(list) do
+            local row = page.list:Row(i)
+            row.entry, row.itemID = e, e.id
+            SetIcon(row, ns.ItemIcon(e.id))
+            row.name:SetText(ns.ColoredItem(e.id))
+            row.value:SetText("|cff80d873+" .. ns.Money(e.profit, true) .. "|r")
+            if e.kind == "vendor" then
+                row.sub:SetText(string.format(L["DEAL_VENDOR"], e.qty, ns.Money(e.price, true), ns.Money(e.vendor, true)))
+                row.extra:SetText(L["DEAL_VENDOR_TAG"])
+            else
+                row.sub:SetText(string.format(L["DEAL_RESALE"], e.qty, ns.Money(e.price, true), ns.Money(e.usual, true)))
+                row.extra:SetText(L["DEAL_RESALE_TAG"])
+            end
+            count = i
+        end
+        page.list:Finish(count, stamp and L["DEALS_EMPTY"] or L["DEALS_EMPTY_NOSCAN"])
+    else
+        page.hint:SetText(L["MOVES_HINT"])
+        for i, e in ipairs(ns.PriceMoves()) do
+            local row = page.list:Row(i)
+            row.entry, row.itemID = e, e.id
+            SetIcon(row, ns.ItemIcon(e.id))
+            row.name:SetText(ns.ColoredItem(e.id))
+            row.value:SetText(ns.TrendText(e.ratio))
+            row.sub:SetText(string.format(L["MOVE_LINE"], ns.Money(e.now, true), ns.Money(e.usual, true)))
+            row.extra:SetText("")
+            count = i
+        end
+        page.list:Finish(count, L["MOVES_EMPTY"])
+    end
+end
+
+----------------------------------------------------------------------
+-- Ledger: goal, gold of the account, sessions, places and days
+----------------------------------------------------------------------
+
+local CLASS_ICON = "Interface\\TargetingFrame\\UI-Classes-Circles"
+
+local function BuildLedgerPage()
+    local page = CreateFrame("Frame", nil, ui.body)
+    page:SetAllPoints()
+
+    local goal = Card(page, 84)
+    goal:SetPoint("TOPLEFT", 0, 0)
+    goal.title = Text(goal, "GameFontNormal", C.gold)
+    goal.title:SetPoint("TOPLEFT", 10, -9)
+    goal.title:SetText(L["GOAL_TITLE"])
+    goal.ok = FlatButton(goal, 44, 22, L["GOAL_OK"], true)
+    goal.ok:SetPoint("TOPRIGHT", -8, -6)
+    goal.box = CreateFrame("EditBox", nil, goal, "InputBoxTemplate")
+    goal.box:SetSize(80, 20)
+    goal.box:SetPoint("RIGHT", goal.ok, "LEFT", -8, 0)
+    goal.box:SetAutoFocus(false)
+    goal.box:SetNumeric(true)
+    goal.box:SetMaxLetters(7)
+    goal.unit = Text(goal, "GameFontHighlightSmall", C.muted)
+    goal.unit:SetPoint("RIGHT", goal.box, "LEFT", -10, 0)
+    goal.unit:SetText(L["GOAL_UNIT"])
+    local function Apply()
+        local n = tonumber(goal.box:GetText() or "")
+        ns.SetGoal(n and n * 10000 or nil)
+        goal.box:ClearFocus()
+    end
+    goal.box:SetScript("OnEnterPressed", Apply)
+    goal.box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    goal.ok:SetScript("OnClick", Apply)
+    goal.barBg = goal:CreateTexture(nil, "ARTWORK")
+    goal.barBg:SetColorTexture(unpack(C.barBg or { 0, 0, 0, 0.5 }))
+    goal.barBg:SetPoint("TOPLEFT", 10, -36)
+    goal.barBg:SetSize(INNER - 20, 12)
+    goal.bar = goal:CreateTexture(nil, "OVERLAY")
+    goal.bar:SetColorTexture(unpack(C.gold))
+    goal.bar:SetPoint("TOPLEFT", goal.barBg, "TOPLEFT")
+    goal.bar:SetHeight(12)
+    goal.text = Text(goal, "GameFontHighlightSmall", C.text, INNER - 20)
+    goal.text:SetPoint("TOPLEFT", goal.barBg, "BOTTOMLEFT", 0, -7)
+    page.goal = goal
+
+    page.account = Text(page, "GameFontHighlight", C.text, INNER)
+    page.account:SetPoint("TOPLEFT", goal, "BOTTOMLEFT", 2, -10)
+
+    page.filter = Filters(page, { "chars", "sessions", "places", "days" },
+        { L["LEDGER_CHARS"], L["LEDGER_SESSIONS"], L["LEDGER_PLACES"], L["LEDGER_DAYS"] }, "ledgerView", -124)
+    page.list = ScrollList(page, ROW, function(row)
+        IconRow(row)
+    end)
+    page.list:SetPoint("TOPLEFT", 0, -152)
+    page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+    return page
+end
+
+local function RefreshGoal(goal)
+    local target, money, left, hours, rate, from = ns.GoalStatus()
+    if not target then
+        goal.bar:Hide()
+        goal.text:SetText(L["GOAL_NONE"])
+        return
+    end
+    if not goal.box:HasFocus() then
+        goal.box:SetText(tostring(math.floor(target / 10000)))
+    end
+    local ratio = math.min(1, money / target)
+    goal.bar:SetShown(ratio > 0)
+    goal.bar:SetWidth(math.max(1, (INNER - 20) * ratio))
+    goal.bar:SetColorTexture(unpack(ratio >= 1 and (C.goalDone or C.green) or C.gold))
+    local text = string.format(L["GOAL_PROGRESS"], ns.Money(money), ns.Money(target), math.floor(ratio * 100))
+    if left <= 0 then
+        text = text .. "  |cff80d873" .. L["GOAL_DONE"] .. "|r"
+    elseif hours then
+        text = text .. "  " .. string.format(from == "session" and L["GOAL_ETA_SESSION"] or L["GOAL_ETA_HISTORY"],
+            ns.Money(left, true), ns.Duration(hours * 3600), ns.Money(rate, true))
+    else
+        text = text .. "  " .. string.format(L["GOAL_LEFT"], ns.Money(left, true))
+    end
+    goal.text:SetText(text)
+end
+
+local function ClassIcon(row, class)
+    local coords = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
+    if coords then
+        SetIcon(row, CLASS_ICON)
+        row.icon:SetTexCoord(unpack(coords))
+    else
+        SetIcon(row, LOGO)
+        row.icon:SetTexCoord(0, 1, 0, 1)
+    end
+end
+
+local function RefreshLedgerPage(page)
+    RefreshGoal(page.goal)
+    local total, day, week = ns.AccountGold()
+    local function Change(v)
+        if not v then
+            return "|cffaaaaaa-|r"
+        end
+        return (v >= 0 and "|cff80d873+" or "|cffff7766") .. ns.Money(v, true) .. "|r"
+    end
+    page.account:SetText(string.format(L["ACCOUNT_LINE"], ns.Money(total), Change(day), Change(week)))
+
+    local view = ns.db.ledgerView or "chars"
+    Choose(page.filter, view)
+    local n = 0
+    local function Next()
+        n = n + 1
+        local row = page.list:Row(n)
+        row.icon:SetTexCoord(0, 1, 0, 1)
+        return row
+    end
+    if view == "chars" then
+        for _, e in ipairs(ns.CharacterList()) do
+            local row, c = Next(), e.c
+            ClassIcon(row, c.class)
+            row.name:SetText((e.me and "|cffffd24a" or "") .. (c.name or e.key) .. (e.me and "|r" or ""))
+            row.value:SetText(ns.Money(c.money or 0))
+            row.sub:SetText((c.realm or "") .. " · " .. string.format(L["LEVEL"], c.level or 0))
+            row.extra:SetText(ns.Age(c.t))
+        end
+    elseif view == "sessions" then
+        local best = ns.SessionList(true)
+        if #best > 0 then
+            Heading(Next(), L["SESSIONS_BEST"])
+            for i = 1, math.min(3, #best) do
+                local row, s = Next(), best[i].s
+                SetIcon(row, "Interface\\Icons\\INV_Misc_Coin_01")
+                row.name:SetText((s.zone or "?"))
+                row.value:SetText(ns.Money(best[i].rate, true) .. " |cffaaaaaa" .. L["PER_HOUR_SHORT"] .. "|r")
+                row.sub:SetText(date(L["DATE_FORMAT"], s.start) .. " · " .. ns.Duration(s.active))
+                row.extra:SetText(ns.Money(s.value, true))
+            end
+            Heading(Next(), L["SESSIONS_RECENT"])
+        end
+        for _, e in ipairs(ns.SessionList(false)) do
+            local row, s = Next(), e.s
+            SetIcon(row, nil)
+            row.name:SetText(s.zone or "?")
+            row.value:SetText(ns.Money(e.rate, true) .. " |cffaaaaaa" .. L["PER_HOUR_SHORT"] .. "|r")
+            row.sub:SetText(date(L["DATE_FORMAT"], s.start) .. " · " .. ns.Duration(s.active))
+            row.extra:SetText(ns.Money(s.value, true))
+        end
+    elseif view == "places" then
+        for _, p in ipairs(ns.PlaceList()) do
+            local row = Next()
+            SetIcon(row, nil)
+            row.name:SetText(p.name)
+            row.value:SetText(ns.Money(p.rate, true) .. " |cffaaaaaa" .. L["PER_HOUR_SHORT"] .. "|r")
+            row.sub:SetText(string.format(L["PLACE_LINE"], ns.Duration(p.secs)))
+            row.extra:SetText(ns.Money(p.value, true))
+        end
+    else
+        for _, d in ipairs(ns.DayList()) do
+            local row = Next()
+            SetIcon(row, nil)
+            local y, m, dd = d.day:match("(%d+)-(%d+)-(%d+)")
+            local stamp = time({ year = tonumber(y), month = tonumber(m), day = tonumber(dd), hour = 12 })
+            row.name:SetText(date(L["DAY_FORMAT"], stamp))
+            row.value:SetText(ns.Money(d.value, true))
+            row.sub:SetText(string.format(L["PLACE_LINE"], ns.Duration(d.secs)))
+            row.extra:SetText(d.rate and (ns.Money(d.rate, true) .. " " .. L["PER_HOUR_SHORT"]) or "")
+        end
+    end
+    for i = 1, n do
+        local row = page.list.rows[i]
+        row:SetScript("OnEnter", function(self) self.hover:Show() end)
+        row:SetScript("OnLeave", function(self) self.hover:Hide() end)
+    end
+    local empty = ({ sessions = L["SESSIONS_EMPTY"], places = L["PLACES_EMPTY"], days = L["DAYS_EMPTY"] })[view]
+    page.list:Finish(n, empty)
+end
+
+----------------------------------------------------------------------
 -- Pocket counter: gold per hour of the session
 ----------------------------------------------------------------------
 
@@ -799,6 +1457,10 @@ local function CounterTooltip(self)
     GameTooltip:AddDoubleLine(L["LINE_COINS"], ns.Money(coins), 0.8, 0.8, 0.8, 1, 1, 1)
     GameTooltip:AddDoubleLine(L["LINE_ITEMS"], ns.Money(items), 0.8, 0.8, 0.8, 1, 1, 1)
     GameTooltip:AddDoubleLine(L["LINE_TOTAL"], ns.Money(total), 0.8, 0.8, 0.8, 1, 1, 1)
+    if #ns.InstanceSummary() > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(ns.InstanceText(), 1, 0.82, 0.3, true)
+    end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L["TT_HINT_LEFT"], 0.7, 0.64, 0.55)
     GameTooltip:AddLine(L["TT_HINT_RIGHT"], 0.7, 0.64, 0.55)
@@ -936,12 +1598,19 @@ function ns.CreateUI()
     ui.pages.session = BuildSessionPage()
     ui.pages.spots = BuildSpotsPage()
     ui.pages.gather = BuildGatherPage()
+    ui.pages.sell = BuildSellPage()
+    ui.pages.craft = BuildCraftPage()
+    ui.pages.market = BuildMarketPage()
+    ui.pages.ledger = BuildLedgerPage()
     BuildCounter()
     counter:SetShown(ns.db.showCounter)
     ns.RefreshCounter()
 end
 
 function ns.SelectTab(key)
+    if not ui.pages[key] then
+        key = "session"
+    end
     ns.db.tab = key
     for k, tab in pairs(ui.tabs) do
         local on = (k == key)
@@ -975,12 +1644,13 @@ function ns.Refresh()
         return
     end
     local key = ns.db.tab or "session"
-    if key == "spots" then
-        RefreshSpotsPage(ui.pages.spots)
-    elseif key == "gather" then
-        RefreshGatherPage(ui.pages.gather)
-    else
-        RefreshSessionPage(ui.pages.session)
+    if not ui.pages[key] then
+        key = "session"
     end
+    local refresh = {
+        spots = RefreshSpotsPage, gather = RefreshGatherPage, sell = RefreshSellPage, craft = RefreshCraftPage,
+        market = RefreshMarketPage, ledger = RefreshLedgerPage, session = RefreshSessionPage,
+    }
+    refresh[key](ui.pages[key])
     ui.footer:SetText(PriceStatus())
 end

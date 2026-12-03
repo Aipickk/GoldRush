@@ -40,6 +40,9 @@ function ns.RecordPrice(itemID, unitPrice, quantity, stamp)
         return
     end
     Book()[itemID] = { p = math.floor(unitPrice), q = quantity or 0, t = stamp or time() }
+    if not stamp then
+        ns.RecordHistory(itemID, unitPrice)
+    end
 end
 
 function ns.VendorPrice(itemID)
@@ -53,6 +56,13 @@ function ns.VendorPrice(itemID)
         ns.ItemName(itemID) -- asks the server, the value fills in when it answers
     end
     return price
+end
+
+-- Merchant price without asking the server (for the thousands of items
+-- of a full scan): nil when the game doesn't know the item yet.
+local function CachedVendorPrice(itemID)
+    local getInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    return getInfo and select(11, getInfo(itemID)) or nil
 end
 
 -- Other addons' prices, when one of them is loaded.
@@ -99,6 +109,132 @@ function ns.ItemValue(itemID)
     return 0, nil
 end
 
+----------------------------------------------------------------------
+-- Price history: the lowest price of each day an item was seen (14
+-- days), the usual price (median of the days before today) and the
+-- trend of today's price against it.
+----------------------------------------------------------------------
+
+local HISTORY_DAYS = 14
+
+local function HistoryBook()
+    local key = RealmKey()
+    ns.db.history[key] = ns.db.history[key] or {}
+    return ns.db.history[key]
+end
+
+-- hist = { day1, price1, day2, price2, ... }, oldest first.
+function ns.RecordHistory(itemID, price, stamp)
+    if type(itemID) ~= "number" or type(price) ~= "number" or price <= 0 then
+        return
+    end
+    local book = HistoryBook()
+    local day = ns.DayNumber(stamp)
+    local hist = book[itemID]
+    if not hist then
+        book[itemID] = { day, math.floor(price) }
+        return
+    end
+    local n = #hist
+    if hist[n - 1] == day then
+        hist[n] = math.min(hist[n], math.floor(price))
+    else
+        hist[n + 1], hist[n + 2] = day, math.floor(price)
+    end
+    while #hist > HISTORY_DAYS * 2 or (hist[1] and hist[1] < day - HISTORY_DAYS) do
+        table.remove(hist, 1)
+        table.remove(hist, 1)
+    end
+end
+
+function ns.PriceHistory(itemID)
+    return HistoryBook()[itemID]
+end
+
+-- Median of the days before today, with how many days it is made of.
+-- Needs three days at least.
+function ns.UsualPrice(itemID)
+    local hist = HistoryBook()[itemID]
+    if not hist then
+        return nil
+    end
+    local today = ns.DayNumber()
+    local values = {}
+    for i = 1, #hist, 2 do
+        if hist[i] < today then
+            values[#values + 1] = hist[i + 1]
+        end
+    end
+    if #values < 3 then
+        return nil, #values
+    end
+    table.sort(values)
+    local mid = math.floor((#values + 1) / 2)
+    local median = (#values % 2 == 1) and values[mid] or (values[mid] + values[mid + 1]) / 2
+    return median, #values
+end
+
+-- Today's auction price against the usual one: ratio - 1 (0.25 = 25 %
+-- dearer), or nil while the history is too short.
+function ns.PriceTrend(itemID)
+    local usual = ns.UsualPrice(itemID)
+    local now = ns.AuctionPrice(itemID)
+    if not usual or not now or usual <= 0 then
+        return nil
+    end
+    return now / usual - 1, now, usual
+end
+
+----------------------------------------------------------------------
+-- What buying an item costs: the merchant price when a merchant was
+-- seen selling it, the lowest auction price, or for the usual merchant
+-- goods (thread, vials, dyes, flux, spices...) four times what a
+-- merchant pays for them, until a merchant is seen.
+----------------------------------------------------------------------
+
+local MERCHANT_GOODS = {
+    [159] = true, [1179] = true, [2320] = true, [2321] = true, [2324] = true, [2325] = true,
+    [2604] = true, [2605] = true, [2678] = true, [2692] = true, [2880] = true, [3371] = true,
+    [3372] = true, [3466] = true, [3713] = true, [3857] = true, [4289] = true, [4291] = true,
+    [4340] = true, [4341] = true, [4342] = true, [4399] = true, [4400] = true, [4470] = true,
+    [6217] = true, [6260] = true, [6261] = true, [8343] = true, [8925] = true, [10290] = true,
+    [10647] = true, [10648] = true, [11291] = true, [14341] = true, [18256] = true, [30817] = true,
+    [17194] = true, [17196] = true, [6530] = true, [2596] = true, [1708] = true,
+}
+
+function ns.RecordMerchant()
+    if not (GetMerchantNumItems and GetMerchantItemInfo and GetMerchantItemLink) then
+        return
+    end
+    for i = 1, GetMerchantNumItems() do
+        local _, _, price, quantity, available, _, _, extended = GetMerchantItemInfo(i)
+        local itemID = ns.ItemIDFromLink(GetMerchantItemLink(i))
+        if itemID and price and price > 0 and not extended and available ~= 0 then
+            ns.db.vendorBuy[itemID] = price / math.max(1, quantity or 1)
+        end
+    end
+end
+
+-- Cost of one unit and where it comes from: "merchant", "ah",
+-- "estimate", or nil when unknown.
+function ns.BuyPrice(itemID)
+    local merchant = ns.db.vendorBuy[itemID]
+    local auction = ns.AuctionPrice(itemID)
+    if merchant and (not auction or merchant <= auction) then
+        return merchant, "merchant"
+    end
+    if auction then
+        return auction, "ah"
+    end
+    if MERCHANT_GOODS[itemID] then
+        local sell = ns.VendorPrice(itemID)
+        if sell and sell > 0 then
+            return sell * 4, "estimate"
+        end
+    end
+    return nil
+end
+
 function ns.PriceCount()
     local n = 0
     for _ in pairs(Book()) do
@@ -121,6 +257,69 @@ function ns.ScanWait()
         return 0
     end
     return math.max(0, SCAN_WAIT - (time() - last))
+end
+
+----------------------------------------------------------------------
+-- Bargains of a full scan:
+--   "vendor": sold under what a merchant pays for it, buy and sell to
+--             the merchant;
+--   "resale": at 70 % of the usual price or less, buy and sell again
+--             at the usual price (after the auction house cut).
+----------------------------------------------------------------------
+
+local BARGAIN_MIN = 2000 -- 20 silver of profit at least
+local RESALE_RATIO = 0.7
+
+function ns.FindBargain(itemID, t, out)
+    local vendor = CachedVendorPrice(itemID) or 0
+    local usual = ns.UsualPrice(itemID)
+    local kind, limit, gain
+    if vendor > 0 and t.p < vendor then
+        kind, limit = "vendor", vendor
+        gain = function(unit) return vendor - unit end
+    elseif usual and t.p <= usual * RESALE_RATIO then
+        local resale = usual * (1 - AH_CUT)
+        kind, limit = "resale", usual * RESALE_RATIO
+        gain = function(unit) return resale - unit end
+    else
+        return
+    end
+    local qty, cost, profit = 0, 0, 0
+    local list = t.list
+    for i = 1, #list, 2 do
+        local unit, count = list[i], list[i + 1]
+        if unit < limit and gain(unit) > 0 then
+            qty = qty + count
+            cost = cost + unit * count
+            profit = profit + gain(unit) * count
+        end
+    end
+    if qty > 0 and profit >= BARGAIN_MIN then
+        out[#out + 1] = { id = itemID, kind = kind, price = math.floor(t.p), usual = usual and math.floor(usual),
+            vendor = vendor, qty = qty, cost = math.floor(cost), profit = math.floor(profit) }
+    end
+end
+
+function ns.Bargains()
+    local b = ns.db.bargains[RealmKey()]
+    return b and b.list or {}, b and b.t
+end
+
+-- Items whose price moved the most against their usual price, among
+-- items worth at least 20 silver.
+function ns.PriceMoves()
+    local list = {}
+    for itemID in pairs(HistoryBook()) do
+        local ratio, now, usual = ns.PriceTrend(itemID)
+        if ratio and usual >= 2000 and math.abs(ratio) >= 0.15 then
+            list[#list + 1] = { id = itemID, ratio = ratio, now = now, usual = usual }
+        end
+    end
+    table.sort(list, function(a, b) return math.abs(a.ratio) > math.abs(b.ratio) end)
+    while #list > 80 do
+        table.remove(list)
+    end
+    return list
 end
 
 local function ScanStatusChanged()
@@ -151,8 +350,12 @@ local function ReadChunk()
                 end
                 t.q = t.q + count
             else
-                scanTotals[itemID] = { p = unit, q = count }
+                t = { p = unit, q = count, list = {} }
+                scanTotals[itemID] = t
             end
+            local list = t.list
+            list[#list + 1] = unit
+            list[#list + 1] = count
         end
     end
     scanIndex = last + 1
@@ -161,10 +364,18 @@ local function ReadChunk()
         return
     end
     local stamp, items = time(), 0
+    local bargains = {}
     for itemID, t in pairs(scanTotals) do
+        ns.FindBargain(itemID, t, bargains)
         ns.RecordPrice(itemID, t.p, t.q, stamp)
+        ns.RecordHistory(itemID, t.p, stamp)
         items = items + 1
     end
+    table.sort(bargains, function(a, b) return a.profit > b.profit end)
+    while #bargains > 80 do
+        table.remove(bargains)
+    end
+    ns.db.bargains[RealmKey()] = { t = stamp, list = bargains }
     ns.db.scans[RealmKey()] = stamp
     scanning, scanTotals = nil, nil
     ns.Print(string.format(L["SCAN_DONE"], ns.Group(scanCount), ns.Group(items)))
