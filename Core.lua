@@ -371,6 +371,9 @@ SlashCmdList["GOLDRUSH"] = function(msg)
         ns.ShowWindow("sell")
     elseif msg == "craft" or msg == "fabriquer" then
         ns.ShowWindow("craft")
+    elseif msg == "crates" or msg == "caisses" or msg == "favor" or msg == "faveur" then
+        ns.db.craftView = "crates"
+        ns.ShowWindow("craft")
     elseif msg == "market" or msg == "marche" or msg == "marché" then
         ns.ShowWindow("market")
     elseif msg == "ledger" or msg == "bilan" then

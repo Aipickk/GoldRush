@@ -42,6 +42,17 @@ local function AddLines(tooltip, data)
         return
     end
     tooltip.goldRushDone = true
+    local crate = ns.CrateInfo and ns.CrateInfo(itemID)
+    if crate then
+        local text = string.format(L["CRATE_FAVOR_N"], crate.c.favor)
+        if crate.best then
+            text = text .. "  " .. string.format(L["TT_CRATE_BEST"], crate.best.need, ns.ItemName(crate.best.id),
+                ns.Money(crate.best.per))
+        end
+        tooltip:AddDoubleLine(L["TITLE"], text, 1, 0.82, 0, 1, 1, 1)
+    elseif itemID == ns.CRATE_UNREAD then
+        tooltip:AddLine(L["TT_CRATE_UNREAD"], 1, 0.82, 0, true)
+    end
     local auction, source, stamp = ns.AuctionPrice(itemID)
     local vendor = ns.VendorPrice(itemID)
     if not auction and not (vendor and vendor > 0) then

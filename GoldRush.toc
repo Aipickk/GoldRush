@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: Gold Rush
 ## Title-frFR: Ruée vers l'or
-## Notes: Gold per hour, the best farm spots and dungeons for your level with your own auction prices, what to sell and where, what to craft, bargains and price trends, and your gold goal.
-## Notes-frFR: Or par heure, les meilleurs endroits de farm et donjons pour ton niveau avec tes prix de l'hôtel des ventes, quoi vendre et où, quoi fabriquer, bonnes affaires et tendances des prix, et ton objectif d'or.
+## Notes: Gold per hour, the best farm spots and dungeons for your level with your own auction prices, what to sell and where, what to craft, the cheapest Merchant's Favor, bargains and price trends, and your gold goal.
+## Notes-frFR: Or par heure, les meilleurs endroits de farm et donjons pour ton niveau avec tes prix de l'hôtel des ventes, quoi vendre et où, quoi fabriquer, la Faveur marchande la moins chère, bonnes affaires et tendances des prix, et ton objectif d'or.
 ## Author: Aipickk
-## Version: 2.1.0
+## Version: 2.2.0
 ## Category: Miscellaneous
 ## Category-frFR: Divers
 ## IconTexture: Interface\AddOns\GoldRush\Media\Logo
@@ -22,6 +22,7 @@ Tracker.lua
 Spots.lua
 Inventory.lua
 Crafting.lua
+Crates.lua
 Ledger.lua
 Dungeons.lua
 Tooltip.lua

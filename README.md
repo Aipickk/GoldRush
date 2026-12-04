@@ -13,6 +13,7 @@
 - **Loot alert**: a warning on screen and a sound when loot worth at least 1 gold (adjustable) or an epic item lies in the loot window.
 - **Sell tab**: every item of your bags, bank and mail (read when you open them), where it sells best and what it brings, with the totals on top. Items worth much more at the auction house than at a merchant are marked. Sell all your grey items in one click at a merchant.
 - **Craft tab**: the recipes of your professions (read when you open their window), with the cost of their materials and what the item sells for, sorted by profit. Materials already in your bags count for what selling them would bring, and the tab shows how many you can craft with them. Cooldowns (Transmute: Arcanite, Mooncloth...) with the time left, and a message when one that earns gold is ready.
+- **Waylaid Crates**: in the Craft tab, the 30 Waylaid Crates ranked by what one point of Merchant's Favor costs in gold with your prices, the cheapest first. Each crate shows its cheapest bundle and its Favor, and its tooltip lists every way to fill it with its cost and its cost per Favor, how much of each you have, and what the empty crate would sell for. Crates in your bags, and the ones your bags can fill, are marked. Crate tooltips show their Favor and the cheapest way to fill them. Turn the filled crates in to Dokimi (The Barrens, Horde) or Marcy Baker (Redridge Mountains, Alliance).
 - **Market tab**: the bargains of your last full scan (items sold under what a merchant pays for them, or at 70% of their usual price or less) and the prices that moved the most.
 - **Price history**: the lowest price of each day is kept for 14 days; item tooltips show an arrow with the change against the usual price.
 - **Ledger tab**: a gold goal (for example 1000 for the epic mount) with the farming time left at your rate, the gold of all your characters with today's and this week's change, your best and last sessions, and your gold per hour by place and by day.
@@ -41,6 +42,7 @@ For each monster, Gold Rush knows its loot as recorded on Wowhead Forever (30 No
 - `/gr spots`: farm spots
 - `/gr gather`: gathering
 - `/gr sell`, `/gr craft`, `/gr market`, `/gr ledger`: the other tabs
+- `/gr crates`: the Waylaid Crates, by cost per point of Merchant's Favor
 - `/gr junk`: sell your grey items (at a merchant)
 - `/gr scan`: full auction house scan (at the auction house)
 - `/gr goal 1000`: set a gold goal of 1000 gold (`/gr goal` alone clears it)
@@ -81,6 +83,7 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 - **Alerte de butin** : un avertissement à l'écran et un son quand un butin d'au moins 1 po (réglable) ou un objet épique se trouve dans la fenêtre de butin.
 - **Onglet Vendre** : chaque objet de tes sacs, de ta banque et de ton courrier (lus quand tu les ouvres), où il se vend le mieux et ce qu'il rapporte, avec les totaux en haut. Les objets qui valent bien plus à l'hôtel des ventes que chez un marchand sont signalés. Vente de tous les objets gris en un clic chez un marchand.
 - **Onglet Fabriquer** : les recettes de tes métiers (lues quand tu ouvres leur fenêtre), avec le coût des composants et le prix de vente de l'objet, triées par bénéfice. Les composants déjà dans tes sacs comptent pour ce que leur vente rapporterait, et l'onglet montre combien tu peux en fabriquer avec. Temps de recharge (Transmutation : Arcanite, Étoffe lunaire...) avec le temps restant, et un message quand une recette rentable est prête.
+- **Caisses égarées** : dans l'onglet Fabriquer, les 30 Caisses égarées classées selon ce que coûte un point de Faveur marchande en or avec tes prix, la moins chère en tête. Chaque caisse affiche son lot le moins cher et sa Faveur, et son infobulle liste toutes les façons de la remplir avec leur coût et leur coût par point de Faveur, ce que tu en as déjà, et ce que rapporterait la caisse vide. Les caisses de tes sacs, et celles que tes sacs peuvent remplir, sont signalées. L'infobulle des caisses indique leur Faveur et la façon la moins chère de les remplir. Rapporte les caisses remplies à Dokimi (Les Tarides, Horde) ou à Marcy Fournier (Les Carmines, Alliance).
 - **Onglet Marché** : les bonnes affaires de ton dernier scan complet (objets vendus moins cher que ce qu'en paie un marchand, ou à 70 % de leur prix habituel ou moins) et les prix qui ont le plus bougé.
 - **Historique des prix** : le prix le plus bas de chaque jour est gardé 14 jours ; l'infobulle des objets montre une flèche avec l'écart par rapport au prix habituel.
 - **Onglet Bilan** : un objectif d'or (par exemple 1000 pour la monture épique) avec le temps de farm restant à ton rythme, l'or de tous tes personnages avec la progression du jour et de la semaine, tes meilleures et dernières sessions, et ton or par heure par endroit et par jour.
@@ -109,6 +112,7 @@ Pour chaque monstre, Ruée vers l'or connaît son butin tel que Wowhead Forever 
 - `/gr endroits` : endroits de farm
 - `/gr recolte` : récolte
 - `/gr vendre`, `/gr fabriquer`, `/gr marche`, `/gr bilan` : les autres onglets
+- `/gr caisses` : les Caisses égarées, par coût par point de Faveur marchande
 - `/gr gris` : vendre tes objets gris (chez un marchand)
 - `/gr scan` : scan complet de l'hôtel des ventes (à l'hôtel des ventes)
 - `/gr objectif 1000` : objectif de 1000 po (`/gr objectif` seul l'efface)

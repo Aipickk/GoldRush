@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0
+
+- Craft tab: new Waylaid Crates view. The 30 Waylaid Crates are ranked by what one point of Merchant's Favor costs in gold with your prices, the cheapest first, with their cheapest bundle and their Favor.
+- Hover a crate for every way to fill it: the cost of each bundle, its cost per point of Favor, how much of it you have, and what the empty crate sells for. Materials in your bags count for what selling them would bring.
+- Crates in your bags, and the ones your bags can already fill, are marked; crates above your level are greyed out. Unread Waylaid Crates in your bags are counted, with a reminder to read their label.
+- Crate tooltips show their Favor and the cheapest way to fill them.
+- New command /gr crates.
+- Data from Wowhead Forever (4 December 2026): the bundles of each crate and the Favor of each sealed crate (5 to 20 for gathering crates, 10 to 40 for crafted ones).
+
 ## 2.1.0
 
 - 7 new farm spots, from the WoW Forever gold guides of 2 December 2026, with their monsters, drops and coordinates from Wowhead Forever: the Fungal Vale and Noxious Glade camps (Eastern Plaguelands), the plague water elementals (Eastern Plaguelands), the Predatory Hyjal Stags for Fel Leather and Fel Hide (Mount Hyjal), the black dragonkin for Black Dragonscale (Burning Steppes), the quest items of the Blasted Lands, and the Stone Guardians (Un'Goro Crater).
@@ -64,6 +73,23 @@
 ---
 
 # Journal des modifications
+
+## 2.2.0
+
+- Onglet Fabriquer : nouvelle vue Caisses égarées. Les 30 Caisses égarées sont classées selon ce que coûte un point de Faveur marchande en or avec tes prix, la moins chère en tête, avec leur lot le moins cher et leur Faveur.
+- Survole une caisse pour voir toutes les façons de la remplir : le coût de chaque lot, son coût par point de Faveur, ce que tu en as déjà, et ce que rapporte la caisse vide. Les composants de tes sacs comptent pour ce que leur vente rapporterait.
+- Les caisses de tes sacs, et celles que tes sacs peuvent déjà remplir, sont signalées ; les caisses au-dessus de ton niveau sont grisées. Les Caisses égarées pas encore lues dans tes sacs sont comptées, avec un rappel pour lire leur étiquette.
+- L'infobulle des caisses indique leur Faveur et la façon la moins chère de les remplir.
+- Nouvelle commande /gr caisses.
+- Données de Wowhead Forever (4 décembre 2026) : les lots de chaque caisse et la Faveur de chaque caisse scellée (de 5 à 20 pour les caisses de récolte, de 10 à 40 pour les caisses d'artisanat).
+
+## 2.1.0
+
+- 7 nouveaux endroits de farm, tirés des guides de farm d'or de WoW Forever du 2 décembre 2026, avec leurs monstres, leur butin et leurs coordonnées de Wowhead Forever : les camps du Fungal Vale et du Noxious Glade (Maleterres de l'Est), les élémentaires d'eau de la peste (Maleterres de l'Est), les cerfs d'Hyjal prédateurs pour le Gangrecuir et la Gangrepeau (mont Hyjal), les draconiens noirs pour l'Écaille de dragon noir (Steppes ardentes), les objets de quête des Terres foudroyées, et les Gardes de pierre (cratère d'Un'Goro).
+- Les trolls Mossflayer portent maintenant le nom de Zul'Mashar, avec les conseils des guides (rares, coffres, Mojo puissant).
+- Vue Donjons : nouveau parcours Paladin Protection niveau 60 au Monastère écarlate (45 à 70 pièces d'or par heure selon les guides).
+- Nouvelles lignes « À éviter » en bas de l'onglet Endroits : les coffres du Monastère écarlate (ils n'apparaissent pas), les gros packs de Mage, les murlocs du marécage d'Âprefange et les troggs de Dun Morogh, le tissu transformé en bandages, les murlocs pour les Perles noires, et les composants rares que Monsieur Graph vend aux Rives Claires. Survole une ligne pour la raison.
+- Le Lotus noir, le Cristal des arcanes et les autres composants rares que Monsieur Graph vend à prix fixe ne sont jamais estimés au-dessus de ce prix.
 
 ## 2.0.0
 

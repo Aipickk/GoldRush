@@ -1226,16 +1226,101 @@ local function CraftTooltip(row)
     end)
 end
 
+----------------------------------------------------------------------
+-- Waylaid Crates: the cost of a point of Merchant's Favor
+----------------------------------------------------------------------
+
+local GREEN, GREY = "|cff80d873", "|cffaaaaaa"
+
+local function PerFavor(copper, noColor)
+    return string.format(L["CRATE_PER"], ns.Money(copper, noColor))
+end
+
+local function CrateTooltip(row)
+    local e = row.crate
+    if not (e and row.itemID) then
+        return
+    end
+    ItemTooltip(row, function()
+        GameTooltip:AddDoubleLine(L["CRATE_FAVOR"], string.format(L["CRATE_FAVOR_N"], e.c.favor), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddLine(L["CRATE_BUNDLES"], 1, 0.82, 0)
+        for i, o in ipairs(e.options) do
+            local src = o.source and L[SOURCE_LABEL[o.source]] or "?"
+            local left = o.need .. " x " .. ns.ColoredItem(o.id) .. " |cffaaaaaa(" .. src .. ", "
+                .. string.format(L["CRAFT_HAVE"], o.have) .. ")|r"
+            local right
+            if o.missing then
+                right = GREY .. L["CRATE_NO_PRICE"] .. "|r"
+            else
+                right = ns.Money(o.cost) .. "  " .. (i == 1 and GREEN or GREY) .. PerFavor(o.per, true) .. "|r"
+            end
+            GameTooltip:AddDoubleLine(left, right, 1, 1, 1, 1, 1, 1)
+        end
+        if e.crateValue and e.crateValue > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddDoubleLine(L["CRATE_SELL_EMPTY"], ns.Money(e.crateValue), 1, 0.82, 0, 1, 1, 1)
+        end
+        if (UnitLevel and UnitLevel("player") or 60) < e.c.level then
+            GameTooltip:AddLine(string.format(L["CRATE_LEVEL"], e.c.level), 1, 0.45, 0.4, true)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["CRATE_WHERE"], 0.7, 0.64, 0.55, true)
+        GameTooltip:AddLine(L["CRAFT_NOTE"], 0.7, 0.64, 0.55, true)
+    end)
+end
+
+local function RefreshCrates(page)
+    local unread = ns.UnreadCrates()
+    local hint = L["CRATE_HINT"]
+    if unread > 0 then
+        hint = string.format(L["CRATE_UNREAD"], unread)
+    end
+    page.hint:SetText(hint)
+    local list = ns.CrateList()
+    local level = UnitLevel and UnitLevel("player") or 60
+    for i, e in ipairs(list) do
+        local row = page.list:Row(i)
+        row.entry, row.crate, row.itemID = nil, e, e.c.id
+        SetIcon(row, ns.ItemIcon(e.c.id), level < e.c.level)
+        row.name:SetText(ns.ColoredItem(e.c.id) .. "  " .. GREY .. string.format(L["CRATE_FAVOR_N"], e.c.favor) .. "|r")
+        if e.best then
+            row.value:SetText(PerFavor(e.best.per))
+            row.sub:SetText(string.format(L["CRATE_LINE"], e.best.need, ns.ItemName(e.best.id), ns.Money(e.best.cost, true)))
+        else
+            row.value:SetText(GREY .. L["CRATE_NO_PRICE"] .. "|r")
+            row.sub:SetText(L["CRATE_SCAN"])
+        end
+        local tags = {}
+        if e.owned > 0 then
+            tags[#tags + 1] = GREEN .. string.format(L["CRATE_OWNED"], e.owned) .. "|r"
+        end
+        if e.fills > 0 then
+            tags[#tags + 1] = GREEN .. string.format(L["CRATE_FILLS"], e.fills) .. "|r"
+        end
+        if level < e.c.level then
+            tags[#tags + 1] = GREY .. string.format(L["CRATE_LEVEL_SHORT"], e.c.level) .. "|r"
+        end
+        row.extra:SetText(table.concat(tags, " · "))
+    end
+    page.list:Finish(#list)
+end
+
 local function BuildCraftPage()
     local page = CreateFrame("Frame", nil, ui.body)
     page:SetAllPoints()
-    page.filter = Filters(page, { "profit", "all", "cooldowns" },
-        { L["CRAFT_PROFITABLE"], L["CRAFT_ALL"], L["CRAFT_COOLDOWNS"] }, "craftView")
+    page.filter = Filters(page, { "profit", "all", "cooldowns", "crates" },
+        { L["CRAFT_PROFITABLE"], L["CRAFT_ALL"], L["CRAFT_COOLDOWNS"], L["CRAFT_CRATES"] }, "craftView")
     page.hint = Text(page, "GameFontHighlightSmall", C.muted, INNER)
     page.hint:SetPoint("TOPLEFT", 0, -28)
     page.list = ScrollList(page, ROW, function(row)
         IconRow(row)
-        HoverRow(row, CraftTooltip)
+        HoverRow(row, function(self)
+            if self.crate then
+                CrateTooltip(self)
+            else
+                CraftTooltip(self)
+            end
+        end)
     end)
     page.list:SetPoint("TOPLEFT", 0, -60)
     page.list:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
@@ -1249,6 +1334,10 @@ end
 local function RefreshCraftPage(page)
     local view = ns.db.craftView or "profit"
     Choose(page.filter, view)
+    if view == "crates" then
+        RefreshCrates(page)
+        return
+    end
     local profs = ns.Professions()
     if #profs == 0 then
         page.hint:SetText(L["CRAFT_HINT_NONE"])
@@ -1263,7 +1352,7 @@ local function RefreshCraftPage(page)
     local shown = math.min(#list, 150)
     for i = 1, shown do
         local e, row = list[i], page.list:Row(i)
-        row.entry, row.itemID = e, e.r.item
+        row.entry, row.crate, row.itemID = e, nil, e.r.item
         SetIcon(row, ns.ItemIcon(e.r.item))
         local made = e.made > 1 and (" x" .. (e.r.min == e.r.max and e.r.min or (e.r.min .. "-" .. e.r.max))) or ""
         row.name:SetText(ns.ColoredItem(e.r.item) .. made)
