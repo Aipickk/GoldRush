@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1
+
+- Dungeons view: the Blackrock Depths pickpocketing run now shows 45 to 80 gold an hour (was 45 to 65), from the ConquestCapped guide of 4 December 2026. Pickpocketing alone gives the bottom of the range; killing Pyromancer Loregrain and Plugger Spazzring on the way gives the top.
+- The Feral Druid run in Blackrock Depths now says what it gives with Enchanting (about 50 to 60 gold an hour) and without it (35 to 40).
+
 ## 2.2.0
 
 - Craft tab: new Waylaid Crates view. The 30 Waylaid Crates are ranked by what one point of Merchant's Favor costs in gold with your prices, the cheapest first, with their cheapest bundle and their Favor.
@@ -73,6 +78,11 @@
 ---
 
 # Journal des modifications
+
+## 2.2.1
+
+- Vue Donjons : le parcours de vol à la tire des Profondeurs de Rochenoire affiche maintenant 45 à 80 po par heure (au lieu de 45 à 65), d'après le guide ConquestCapped du 4 décembre 2026. Le vol à la tire seul donne le bas de la fourchette ; tuer deux boss en chemin donne le haut.
+- Le parcours du Druide Farouche aux Profondeurs de Rochenoire indique ce qu'il rapporte avec l'Enchantement (environ 50 à 60 po par heure) et sans (35 à 40).
 
 ## 2.2.0
 

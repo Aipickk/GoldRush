@@ -9,6 +9,7 @@ Ideas for future updates. Tick a box when it ships, and add new ideas at the bot
 - [ ] Test 2.0.0 in game: profession windows (which recipe API Forever answers), bank and mail reading, grey sale, dungeon entry counter after a reset.
 - [x] 2.1.0: 7 new farm spots (ConquestCapped, 2 December 2026), Scarlet Monastery Paladin run, "To avoid" lines, price cap of the rare materials sold by Mister Graphed.
 - [x] 2.2.0: Waylaid Crates ranked by gold cost per point of Merchant's Favor (Craft tab), with every way to fill each crate.
+- [x] 2.2.1: Blackrock Depths Rogue run up to 80 gold an hour, Druid run with and without Enchanting (ConquestCapped, 4 December 2026).
 - [ ] Count the silver given with each crate turn-in when Wowhead records it (a comment mentions 10 silver for an Artisan Ore crate).
 
 Data notes: Data.lua is generated from Wowhead Forever (npc pages: "Drops" and "Skinning" tabs, items dropped at least 0.5% of the time) and from the WoW Forever gold guides of 15 to 24 November 2026. Dungeons (2 December 2026): the elite non-boss monsters of each dungeon zone page, the ten killed most often, weighted by their kill count.
@@ -26,6 +27,7 @@ Idées pour les prochaines mises à jour. Coche une case quand c'est sorti, et a
 - [ ] Tester la 2.0.0 en jeu : fenêtres de métier (quelle API de recettes Forever utilise), lecture de la banque et du courrier, vente du gris, compteur d'entrées en donjon après une réinitialisation.
 - [x] 2.1.0 : 7 nouveaux endroits de farm (ConquestCapped, 2 décembre 2026), parcours Paladin au Monastère écarlate, lignes « À éviter », plafond de prix des composants rares vendus par Monsieur Graph.
 - [x] 2.2.0 : Caisses égarées classées par coût en or par point de Faveur marchande (onglet Fabriquer), avec toutes les façons de remplir chaque caisse.
+- [x] 2.2.1 : parcours Voleur des Profondeurs de Rochenoire jusqu'à 80 po par heure, parcours Druide avec et sans Enchantement (ConquestCapped, 4 décembre 2026).
 - [ ] Compter l'argent donné avec chaque caisse rapportée quand Wowhead l'aura relevé (un commentaire parle de 10 pièces d'argent pour une caisse de minerai d'artisan).
 
 Notes sur les données : Data.lua est généré à partir de Wowhead Forever (pages des PNJ : onglets « Drops » et « Skinning », objets lâchés au moins 0,5 % du temps) et des guides de farm d'or de WoW Forever du 15 au 24 novembre 2026. Donjons (2 décembre 2026) : les monstres élites hors boss de la page de zone de chaque donjon, les dix plus souvent tués, pondérés par leur nombre de morts.
