@@ -10,6 +10,8 @@ Ideas for future updates. Tick a box when it ships, and add new ideas at the bot
 - [x] 2.1.0: 7 new farm spots (ConquestCapped, 2 December 2026), Scarlet Monastery Paladin run, "To avoid" lines, price cap of the rare materials sold by Mister Graphed.
 - [x] 2.2.0: Waylaid Crates ranked by gold cost per point of Merchant's Favor (Craft tab), with every way to fill each crate.
 - [x] 2.2.1: Blackrock Depths Rogue run up to 80 gold an hour, Druid run with and without Enchanting (ConquestCapped, 4 December 2026).
+- [x] 2.3.0: one-time quests You're Hired! and Special Deliveries and the Craftsman's Writs in the Waylaid Crates view, note on the crates fixed on 8 December, Blackrock Depths Rogue run 40 to 100 gold an hour (ConquestCapped, 7 December 2026).
+- [ ] Check in game the quest ids of You're Hired! (100360 Alliance, 100361 Horde) and Special Deliveries (100362, 100363), from the Wowhead Forever search of 9 December 2026.
 - [ ] Count the silver given with each crate turn-in when Wowhead records it (a comment mentions 10 silver for an Artisan Ore crate).
 
 Data notes: Data.lua is generated from Wowhead Forever (npc pages: "Drops" and "Skinning" tabs, items dropped at least 0.5% of the time) and from the WoW Forever gold guides of 15 to 24 November 2026. Dungeons (2 December 2026): the elite non-boss monsters of each dungeon zone page, the ten killed most often, weighted by their kill count.
@@ -28,6 +30,8 @@ Idées pour les prochaines mises à jour. Coche une case quand c'est sorti, et a
 - [x] 2.1.0 : 7 nouveaux endroits de farm (ConquestCapped, 2 décembre 2026), parcours Paladin au Monastère écarlate, lignes « À éviter », plafond de prix des composants rares vendus par Monsieur Graph.
 - [x] 2.2.0 : Caisses égarées classées par coût en or par point de Faveur marchande (onglet Fabriquer), avec toutes les façons de remplir chaque caisse.
 - [x] 2.2.1 : parcours Voleur des Profondeurs de Rochenoire jusqu'à 80 po par heure, parcours Druide avec et sans Enchantement (ConquestCapped, 4 décembre 2026).
+- [x] 2.3.0 : quêtes uniques « You're Hired! » et « Special Deliveries » et mandats d'artisan dans la vue Caisses égarées, note sur les caisses corrigées le 8 décembre, parcours Voleur des Profondeurs de Rochenoire à 40-100 po par heure (ConquestCapped, 7 décembre 2026).
+- [ ] Vérifier en jeu les numéros des quêtes « You're Hired! » (100360 Alliance, 100361 Horde) et « Special Deliveries » (100362, 100363), relevés dans la recherche de Wowhead Forever le 9 décembre 2026.
 - [ ] Compter l'argent donné avec chaque caisse rapportée quand Wowhead l'aura relevé (un commentaire parle de 10 pièces d'argent pour une caisse de minerai d'artisan).
 
 Notes sur les données : Data.lua est généré à partir de Wowhead Forever (pages des PNJ : onglets « Drops » et « Skinning », objets lâchés au moins 0,5 % du temps) et des guides de farm d'or de WoW Forever du 15 au 24 novembre 2026. Donjons (2 décembre 2026) : les monstres élites hors boss de la page de zone de chaque donjon, les dix plus souvent tués, pondérés par leur nombre de morts.

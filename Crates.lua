@@ -139,3 +139,83 @@ function ns.CrateInfo(itemID)
     local c = byID[itemID]
     return c and ns.CrateEntry(c) or nil
 end
+
+----------------------------------------------------------------------
+-- WoW Forever hotfixes of 8 December 2026
+--
+-- Wool Cloth, Silk Cloth, Mageweave Cloth, Runecloth and Gold Power
+-- Cores gave a sealed crate of a lower tier (less Favor) than the crate
+-- they filled. Fixed: they now give the Favor of their crate, the
+-- value Gold Rush already used.
+--
+-- Two one-time quests of Dokimi and Marcy Baker give Favor on top of
+-- the crates (quest ids from Wowhead Forever, 9 December 2026: the
+-- first id is the Alliance one, the second the Horde one).
+----------------------------------------------------------------------
+
+ns.CRATE_FIXED = { [2592] = true, [4306] = true, [4338] = true, [14047] = true, [10558] = true }
+
+ns.WRIT_SEALED = { 262888, 262889, 262890 } -- Journeyman, Expert, Artisan
+
+ns.CRATE_QUESTS = {
+    { key = "hired", ids = { Alliance = 100360, Horde = 100361 }, favor = 25,
+      after = { Alliance = 98247, Horde = 98248 }, afterKey = "QUEST_shipping" },
+    { key = "deliveries", ids = { Alliance = 100362, Horde = 100363 }, favor = 30,
+      afterQuest = "hired", afterKey = "QUEST_hired" },
+}
+
+local function QuestDone(id)
+    if not id then
+        return false
+    end
+    if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+        return C_QuestLog.IsQuestFlaggedCompleted(id) and true or false
+    end
+    if IsQuestFlaggedCompleted then
+        return IsQuestFlaggedCompleted(id) and true or false
+    end
+    return false
+end
+
+-- The name of a quest in the game's language when the client knows it.
+function ns.QuestTitle(id, key)
+    local title = id and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id)
+    return (title and title ~= "") and title or L[key]
+end
+
+-- The quests not done yet, each with whether it can be taken now.
+function ns.CrateQuests()
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    local list, byKey = {}, {}
+    for _, q in ipairs(ns.CRATE_QUESTS) do
+        local id = q.ids[faction]
+        byKey[q.key] = { q = q, id = id, done = QuestDone(id) }
+    end
+    for _, q in ipairs(ns.CRATE_QUESTS) do
+        local e = byKey[q.key]
+        if e.id then
+            local prev
+            if q.after then
+                prev = QuestDone(q.after[faction])
+            else
+                prev = byKey[q.afterQuest].done
+            end
+            e.ready = prev
+            if not e.done then
+                list[#list + 1] = e
+            end
+        end
+    end
+    return list
+end
+
+-- The bundles of a crate that the hotfix of 8 December fixed.
+function ns.CrateFixedItems(c)
+    local items = {}
+    for _, b in ipairs(c.bundles) do
+        if ns.CRATE_FIXED[b[1]] then
+            items[#items + 1] = b[1]
+        end
+    end
+    return items
+end

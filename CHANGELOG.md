@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+- Waylaid Crates view (Craft tab): the one-time quests of Dokimi and Marcy Baker now come first while you have not done them. You're Hired! (after Shipping Label: 3 more filled crates, 3,000 reputation, 25 Merchant's Favor and a Sealed Journeyman's Writ) and Special Deliveries (after You're Hired!: 3 Craftsman's Writs, 4,000 reputation, 30 Merchant's Favor and a sealed writ of your choice). Each shows whether you can take it yet.
+- New Craftsman's Writs line at the bottom of the view: one-time quests since 8 December, 175 reputation and up to 1 gold (Journeyman), 225 and up to 2.5 gold (Expert, level 20), 300 and up to 6 gold (Artisan, level 35).
+- The tooltips of the Journeyman Textiles, Expert Textiles, Artisan Textiles and Journeyman Parts crates say that Wool, Silk, Mageweave, Runecloth and Gold Power Cores give the right sealed crate since the hotfixes of 8 December 2026 (before, a lower one with less Favor). Gold Rush already used the right Favor, so the ranking now matches the game.
+- Dungeons view: the Blackrock Depths pickpocketing run now shows 40 to 100 gold an hour, from the ConquestCapped guide of 7 December 2026: 40 to 55 picking pockets alone, 50 to 60 with Pyromancer Loregrain, 70 to 100 with Pyromancer Loregrain, Plugger Spazzring and the Relic Coffers.
+
 ## 2.2.1
 
 - Dungeons view: the Blackrock Depths pickpocketing run now shows 45 to 80 gold an hour (was 45 to 65), from the ConquestCapped guide of 4 December 2026. Pickpocketing alone gives the bottom of the range; killing Pyromancer Loregrain and Plugger Spazzring on the way gives the top.

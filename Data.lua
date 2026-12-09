@@ -430,7 +430,7 @@ ns.GATHER = {
 -- 15 to 24 November 2026). Not worked out with the player's prices.
 ns.DUNGEONS = {
     { key = "dm_tribute", class = "HUNTER", gold = "55-90" },
-    { key = "brd_pickpocket", class = "ROGUE", gold = "45-80" }, -- 2.2.1 (ConquestCapped, 4 December 2026)
+    { key = "brd_pickpocket", class = "ROGUE", gold = "40-100" }, -- 2.3.0 (ConquestCapped, 7 December 2026)
     { key = "krolddok", class = "WARRIOR", gold = "45-55" },
     { key = "maraudon", gold = "45-55" },
     { key = "brd_fiveboss", class = "DRUID", gold = "35-60" },

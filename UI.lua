@@ -1263,10 +1263,71 @@ local function CrateTooltip(row)
         if (UnitLevel and UnitLevel("player") or 60) < e.c.level then
             GameTooltip:AddLine(string.format(L["CRATE_LEVEL"], e.c.level), 1, 0.45, 0.4, true)
         end
+        local fixed = ns.CrateFixedItems(e.c)
+        if #fixed > 0 then
+            local names = {}
+            for _, id in ipairs(fixed) do
+                names[#names + 1] = ns.ItemName(id)
+            end
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(string.format(L["CRATE_FIXED"], table.concat(names, ", ")), 0.5, 0.85, 0.45, true)
+        end
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(L["CRATE_WHERE"], 0.7, 0.64, 0.55, true)
         GameTooltip:AddLine(L["CRAFT_NOTE"], 0.7, 0.64, 0.55, true)
     end)
+end
+
+local QUEST_ICON = "Interface\\GossipFrame\\AvailableQuestIcon"
+local WRIT_ICON = "Interface\\Icons\\INV_Scroll_03"
+
+-- The one-time quests of Dokimi and Marcy Baker, and the writs.
+local function QuestRowTooltip(row)
+    local e = row.quest
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    if e.writs then
+        GameTooltip:AddLine(L["WRIT_ROW"], 1, 0.82, 0)
+        local levels = { "WRIT_JOURNEYMAN", "WRIT_EXPERT", "WRIT_ARTISAN" }
+        for i, key in ipairs(levels) do
+            GameTooltip:AddDoubleLine(ns.ColoredItem(ns.WRIT_SEALED[i]), L[key], 1, 1, 1, 1, 1, 1)
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["WRIT_TEXT"], 1, 1, 1, true)
+    else
+        local q = e.q
+        GameTooltip:AddLine(ns.QuestTitle(e.id, "QUEST_" .. q.key), 1, 0.82, 0)
+        GameTooltip:AddLine(L["QUEST_" .. q.key .. "_TEXT"], 1, 1, 1, true)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine(L["CRATE_FAVOR"], string.format(L["QUEST_FAVOR"], q.favor), 1, 0.82, 0, 1, 1, 1)
+        if not e.ready then
+            GameTooltip:AddLine(string.format(L["QUEST_AFTER"], L[q.afterKey]), 1, 0.45, 0.4, true)
+        end
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(L["QUEST_NOTE"], 0.7, 0.64, 0.55, true)
+    GameTooltip:Show()
+end
+
+local function QuestRow(row, e)
+    row.entry, row.crate, row.itemID, row.quest = nil, nil, nil, e
+    if e.writs then
+        SetIcon(row, WRIT_ICON)
+        row.name:SetText(L["WRIT_ROW"])
+        row.value:SetText("")
+        row.sub:SetText(L["WRIT_SUB"])
+        row.extra:SetText("")
+        return
+    end
+    local q = e.q
+    SetIcon(row, QUEST_ICON, not e.ready)
+    row.name:SetText(ns.QuestTitle(e.id, "QUEST_" .. q.key) .. "  " .. GREY .. L["QUEST_ONCE"] .. "|r")
+    row.value:SetText(string.format(L["QUEST_FAVOR"], q.favor))
+    row.sub:SetText(L["QUEST_" .. q.key .. "_SUB"])
+    if e.ready then
+        row.extra:SetText(GREEN .. L["QUEST_READY"] .. "|r")
+    else
+        row.extra:SetText(GREY .. string.format(L["QUEST_AFTER"], L[q.afterKey]) .. "|r")
+    end
 end
 
 local function RefreshCrates(page)
@@ -1278,9 +1339,15 @@ local function RefreshCrates(page)
     page.hint:SetText(hint)
     local list = ns.CrateList()
     local level = UnitLevel and UnitLevel("player") or 60
-    for i, e in ipairs(list) do
-        local row = page.list:Row(i)
-        row.entry, row.crate, row.itemID = nil, e, e.c.id
+    -- The one-time quests not done yet come first.
+    local quests = ns.CrateQuests()
+    for i, e in ipairs(quests) do
+        QuestRow(page.list:Row(i), e)
+    end
+    local shift = #quests
+    for n, e in ipairs(list) do
+        local row = page.list:Row(n + shift)
+        row.entry, row.crate, row.itemID, row.quest = nil, e, e.c.id, nil
         SetIcon(row, ns.ItemIcon(e.c.id), level < e.c.level)
         row.name:SetText(ns.ColoredItem(e.c.id) .. "  " .. GREY .. string.format(L["CRATE_FAVOR_N"], e.c.favor) .. "|r")
         if e.best then
@@ -1302,7 +1369,9 @@ local function RefreshCrates(page)
         end
         row.extra:SetText(table.concat(tags, " · "))
     end
-    page.list:Finish(#list)
+    -- What the Craftsman's Writs give, at the bottom.
+    QuestRow(page.list:Row(#list + shift + 1), { writs = true })
+    page.list:Finish(#list + shift + 1)
 end
 
 local function BuildCraftPage()
@@ -1315,7 +1384,9 @@ local function BuildCraftPage()
     page.list = ScrollList(page, ROW, function(row)
         IconRow(row)
         HoverRow(row, function(self)
-            if self.crate then
+            if self.quest then
+                QuestRowTooltip(self)
+            elseif self.crate then
                 CrateTooltip(self)
             else
                 CraftTooltip(self)
@@ -1352,7 +1423,7 @@ local function RefreshCraftPage(page)
     local shown = math.min(#list, 150)
     for i = 1, shown do
         local e, row = list[i], page.list:Row(i)
-        row.entry, row.crate, row.itemID = e, nil, e.r.item
+        row.entry, row.crate, row.itemID, row.quest = e, nil, e.r.item, nil
         SetIcon(row, ns.ItemIcon(e.r.item))
         local made = e.made > 1 and (" x" .. (e.r.min == e.r.max and e.r.min or (e.r.min .. "-" .. e.r.max))) or ""
         row.name:SetText(ns.ColoredItem(e.r.item) .. made)
