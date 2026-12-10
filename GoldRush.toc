@@ -4,7 +4,7 @@
 ## Notes: Gold per hour, the best farm spots and dungeons for your level with your own auction prices, what to sell and where, what to craft, the cheapest Merchant's Favor, bargains and price trends, and your gold goal.
 ## Notes-frFR: Or par heure, les meilleurs endroits de farm et donjons pour ton niveau avec tes prix de l'hôtel des ventes, quoi vendre et où, quoi fabriquer, la Faveur marchande la moins chère, bonnes affaires et tendances des prix, et ton objectif d'or.
 ## Author: Aipickk
-## Version: 2.3.0
+## Version: 2.3.1
 ## Category: Miscellaneous
 ## Category-frFR: Divers
 ## IconTexture: Interface\AddOns\GoldRush\Media\Logo

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1
+
+- Fix: the first time you opened the window after logging in, some of its texts could stay empty until a /reload. The window's fonts now load as soon as you log in, and its texts are written again once the fonts are ready.
+
 ## 2.3.0
 
 - Waylaid Crates view (Craft tab): the one-time quests of Dokimi and Marcy Baker now come first while you have not done them. You're Hired! (after Shipping Label: 3 more filled crates, 3,000 reputation, 25 Merchant's Favor and a Sealed Journeyman's Writ) and Special Deliveries (after You're Hired!: 3 Craftsman's Writs, 4,000 reputation, 30 Merchant's Favor and a sealed writ of your choice). Each shows whether you can take it yet.
