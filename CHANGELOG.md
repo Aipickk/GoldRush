@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.3
+
+English:
+- Fix: some texts of the window could still stay empty at the first opening. The fonts are now redrawn each time the window opens.
+
+Français :
+- Correction : certains textes de la fenêtre pouvaient encore rester vides à la première ouverture. Les polices sont maintenant redessinées à chaque ouverture de la fenêtre.
+
 ## 2.3.2
 
 - Fix: some texts of the window still stayed empty the first time it opened after launching the game. The window now switches its texts to the game's font for an instant and back to its own font, which makes the game draw them (tested in game).
