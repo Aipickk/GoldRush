@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.4
+
+English:
+- Farm spots tab: three new farms marked "To avoid", from the FrostyBoost guide of 13 December 2026, checked against the Blizzard hotfixes. The Drowned City trash (since 13 November, the monsters come back 2 hours after being killed instead of 1), the Zul'Farrak graveyard zombies (since 12 November, no more loot or experience) and the Blackmaw Hold devotees (the loot bug was fixed on 16 November).
+- Dungeons view: the Zul'Farrak graveyard zombies no longer count in the value of Zul'Farrak. They weighed the most because they were killed so often, so Zul'Farrak was ranked too high; it is now valued on its trolls and its other monsters.
+
+Français :
+- Onglet Endroits : trois nouveaux farms marqués « À éviter », d'après le guide FrostyBoost du 13 décembre 2026, vérifiés avec les correctifs de Blizzard. Les monstres de la cité Submergée (depuis le 13 novembre, ils réapparaissent 2 heures après avoir été tués au lieu d'1), les zombies du cimetière de Zul'Farrak (depuis le 12 novembre, plus de butin ni d'expérience) et les dévots du Repaire des Noiregueules (le bug de butin a été corrigé le 16 novembre).
+- Vue Donjons : les zombies du cimetière de Zul'Farrak ne comptent plus dans la valeur de Zul'Farrak. Ils pesaient le plus parce qu'ils étaient tués très souvent, donc Zul'Farrak était classé trop haut ; il est maintenant estimé sur ses trolls et ses autres monstres.
+
 ## 2.3.3
 
 English:

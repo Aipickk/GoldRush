@@ -459,7 +459,7 @@ ns.PRICE_CAP = {
 }
 
 -- Farms the WoW Forever gold guides advise against (ConquestCapped,
--- 2 December 2026), shown at the bottom of these views of the Spots tab.
+-- 2 December 2026; FrostyBoost, 13 December 2026), shown at the bottom of these views of the Spots tab.
 ns.AVOID = {
     { key = "sm_chests", views = { dungeons = true, all = true } },
     { key = "mage_aoe", views = { dungeons = true, all = true } },
@@ -467,6 +467,11 @@ ns.AVOID = {
     { key = "rare_vendor", views = { all = true } },
     { key = "bandages", views = { all = true } },
     { key = "clams", views = { all = true } },
+    -- 2.3.4 (FrostyBoost guide of 13 December 2026, checked against the
+    -- Blizzard hotfixes of 13 and 16 November 2026 and player reports)
+    { key = "drowned_city", views = { dungeons = true, all = true } },
+    { key = "zf_graveyard", views = { dungeons = true, all = true } },
+    { key = "blackmaw", views = { dungeons = true, all = true } },
 }
 
 -- English names, shown until the game sends the name in the player's language.
@@ -884,7 +889,7 @@ ns.DUNGEON_SPOTS = {
     { key = "scarlet_monastery", zone = 796, min = 33, max = 39, dungeon = true, weighted = true, mobs = { 4298, 4295, 4301, 4540, 4286, 4287, 4300, 4294, 4299, 4292 } },
     { key = "razorfen_downs", zone = 722, min = 34, max = 40, dungeon = true, weighted = true, mobs = { 7329, 7347, 7348, 7328, 7337, 7335, 7332, 7327, 7351, 7353 } },
     { key = "uldaman", zone = 1337, min = 36, max = 45, dungeon = true, weighted = true, mobs = { 4852, 4851, 4855, 4861, 4860, 4850, 7320, 4863, 7022, 4853 } },
-    { key = "zulfarrak", zone = 1176, min = 43, max = 47, dungeon = true, weighted = true, mobs = { 7286, 5649, 5650, 7246, 5648, 8095, 7247, 7268, 8120, 7605 } },
+    { key = "zulfarrak", zone = 1176, min = 43, max = 47, dungeon = true, weighted = true, mobs = { 5649, 5650, 7246, 5648, 8095, 7247, 7268, 8120, 7605 } }, -- 2.3.4: graveyard zombies left out, they no longer drop loot
     { key = "sunken_temple", zone = 1477, min = 47, max = 51, dungeon = true, weighted = true, mobs = { 5259, 5271, 5226, 5267, 5270, 5256, 5277, 8384, 5283, 5280 } },
     { key = "blackrock_depths", zone = 1584, min = 48, max = 56, dungeon = true, weighted = true, mobs = { 8891, 8892, 8911, 8890, 8909, 8899, 8910, 8898, 8889, 8894 } },
     { key = "blackrock_spire", zone = 1583, min = 54, max = 61, dungeon = true, weighted = true, mobs = { 9097, 9096, 9819, 9817, 10447, 9818, 10374, 10319, 9098, 9259 } },
@@ -924,7 +929,6 @@ ns.MOBS[7320] = { name = "Stonevault Mauler", min = 44, max = 45, n = 11762, dro
 ns.MOBS[4863] = { name = "Jadespine Basilisk", min = 39, max = 40, n = 10691, drops = { { 1701, 26.93, 1, 1 }, { 1702, 24.94, 1, 1 }, { 3864, 0.91, 1, 1 }, { 4093, 25.29, 1, 1 }, { 4234, 14.54, 1, 2 }, { 4235, 0.7, 1, 1 }, { 4304, 4.85, 1, 2 }, { 4636, 0.73, 1, 1 }, { 5637, 3.38, 1, 1 }, { 8146, 1.6, 1, 1 }, { 11386, 26.47, 1, 1 }, { 262889, 0.59, 1, 1 } }, skin = { { 4234, 69.91, 1, 2 }, { 4304, 24.55, 1, 2 }, { 4235, 5.54, 1, 1 } } }
 ns.MOBS[7022] = { name = "Venomlash Scorpid", min = 39, max = 40, n = 9830, drops = { { 3864, 1.11, 1, 1 }, { 4234, 12.84, 1, 2 }, { 4235, 0.91, 1, 1 }, { 4304, 5.29, 1, 2 }, { 12037, 25.49, 1, 1 }, { 19937, 37.42, 1, 1 }, { 19938, 24.96, 1, 1 }, { 248710, 0.58, 1, 1 } }, skin = { { 4234, 69.84, 1, 2 }, { 4304, 25.59, 1, 2 }, { 4235, 4.56, 1, 1 } } }
 ns.MOBS[4853] = { name = "Stonevault Geomancer", min = 43, max = 44, n = 7737, drops = { { 1613, 0.55, 1, 1 }, { 1645, 1.79, 1, 1 }, { 3864, 1.07, 1, 1 }, { 3928, 2.42, 1, 1 }, { 4021, 0.61, 1, 1 }, { 4306, 10.99, 1, 4 }, { 4338, 15, 1, 4 }, { 4599, 3.75, 1, 1 }, { 4637, 1.15, 1, 1 }, { 7909, 3.49, 1, 1 }, { 7910, 1.18, 1, 1 }, { 248708, 0.61, 1, 1 }, { 262889, 0.84, 1, 1 } }, skin = nil }
-ns.MOBS[7286] = { name = "Zul'Farrak Zombie", min = 43, max = 44, n = 918486, drops = { { 1520, 9.58, 1, 1 }, { 1645, 3.57, 1, 1 }, { 3928, 2.33, 1, 1 }, { 4306, 2.13, 1, 4 }, { 4338, 2.57, 1, 4 }, { 4599, 8.26, 1, 1 }, { 6149, 1.18, 1, 1 }, { 8151, 8.88, 1, 1 }, { 9523, 26.04, 1, 1 }, { 221360, 6.09, 1, 1 } }, skin = nil }
 ns.MOBS[5649] = { name = "Sandfury Blood Drinker", min = 44, max = 45, n = 141226, drops = { { 1520, 20.9, 1, 1 }, { 1645, 1.62, 1, 1 }, { 3928, 0.89, 1, 1 }, { 4306, 9.68, 1, 4 }, { 4338, 12.52, 1, 4 }, { 4599, 3.27, 1, 2 }, { 4637, 1.01, 1, 1 }, { 7909, 0.82, 1, 1 }, { 8151, 6.58, 1, 1 }, { 8623, 1.13, 1, 1 }, { 9242, 1.57, 1, 1 }, { 9243, 1.89, 1, 1 }, { 9523, 20.64, 1, 1 }, { 262889, 0.6, 1, 1 } }, skin = nil }
 ns.MOBS[5650] = { name = "Sandfury Witch Doctor", min = 44, max = 45, n = 109284, drops = { { 1520, 21.04, 1, 1 }, { 1645, 1.6, 1, 1 }, { 3928, 0.9, 1, 1 }, { 4306, 9.67, 1, 4 }, { 4338, 12.89, 1, 4 }, { 4599, 3.52, 1, 1 }, { 4637, 0.89, 1, 1 }, { 6149, 0.55, 1, 1 }, { 7909, 0.91, 1, 1 }, { 8151, 6.68, 1, 1 }, { 8623, 1.22, 1, 1 }, { 9242, 1.49, 1, 1 }, { 9243, 1.82, 1, 1 }, { 9523, 20.67, 1, 1 }, { 262889, 0.54, 1, 1 } }, skin = nil }
 ns.MOBS[7246] = { name = "Sandfury Shadowhunter", min = 45, max = 46, n = 77762, drops = { { 1520, 21.86, 1, 1 }, { 1645, 1.82, 1, 1 }, { 3928, 1.05, 1, 1 }, { 4306, 9.47, 1, 4 }, { 4338, 13.25, 1, 4 }, { 4599, 3.32, 1, 1 }, { 4637, 0.51, 1, 1 }, { 7909, 0.75, 1, 1 }, { 8151, 7.02, 1, 1 }, { 8623, 1.2, 1, 1 }, { 9242, 1.51, 1, 1 }, { 9243, 1.97, 1, 1 }, { 9523, 20.58, 1, 1 } }, skin = nil }
