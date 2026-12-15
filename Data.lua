@@ -427,16 +427,19 @@ ns.GATHER = {
 }
 
 -- Dungeon runs at level 60 from the guides (gold per hour on EU realms,
--- 15 to 24 November 2026). Not worked out with the player's prices.
+-- 15 November to 13 December 2026). class is one class file or a list. Not worked out with the player's prices.
 ns.DUNGEONS = {
     { key = "dm_tribute", class = "HUNTER", gold = "55-90" },
     { key = "brd_pickpocket", class = "ROGUE", gold = "40-100" }, -- 2.3.0 (ConquestCapped, 7 December 2026)
-    { key = "krolddok", class = "WARRIOR", gold = "45-55" },
+    { key = "krolddok", class = { "WARRIOR", "MAGE" }, gold = "45-100" }, -- 2.3.5 (FrostyBoost, 13 December 2026)
     { key = "maraudon", gold = "45-55" },
     { key = "brd_fiveboss", class = "DRUID", gold = "35-60" },
     { key = "dm_hyenas", class = "MAGE", gold = "35-50" },
     -- 2.1.0 (ConquestCapped, 2 December 2026)
     { key = "sm_paladin", class = "PALADIN", gold = "45-70" },
+    -- 2.3.5 (FrostyBoost, 13 December 2026)
+    { key = "zf_bosses", class = { "WARRIOR", "PALADIN" }, gold = "55-85" },
+    { key = "dme_lashers", class = { "MAGE", "WARLOCK", "DRUID" }, gold = "60-90" },
 }
 
 -- Highest value of the rare materials Mister Graphed sells in Riverglades

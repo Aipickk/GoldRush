@@ -857,6 +857,13 @@ end
 
 local function ClassName(classFile)
     local names = LOCALIZED_CLASS_NAMES_MALE
+    if type(classFile) == "table" then
+        local parts = {}
+        for i, c in ipairs(classFile) do
+            parts[i] = (names and names[c]) or c
+        end
+        return table.concat(parts, ", ")
+    end
     return (names and names[classFile]) or classFile
 end
 

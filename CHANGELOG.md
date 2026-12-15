@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.3.5
+
+English:
+- Dungeons view: dungeon runs updated from the FrostyBoost gold guide of 13 December 2026. Krol'dok Stronghold now goes up to 100 gold an hour (45-100 instead of 45-55) and also suits a Mage.
+- Two new level 60 dungeon runs: Zul'Farrak boss route without the graveyard (Fury Warrior or Paladin, 55-85 gold an hour) and Dire Maul East lashers and jump run (Mage, Warlock or Druid, 60-90 gold an hour).
+- A dungeon run can now show several classes.
+
+Français :
+- Vue Donjons : parcours de donjon mis à jour d'après le guide de farm d'or FrostyBoost du 13 décembre 2026. Le bastion de Krol'dok monte maintenant jusqu'à 100 po par heure (45-100 au lieu de 45-55) et convient aussi à un Mage.
+- Deux nouveaux parcours de donjon au niveau 60 : Zul'Farrak, parcours des boss sans le cimetière (Guerrier Fureur ou Paladin, 55-85 po par heure) et Hache-Tripes est, plantes et saut (Mage, Démoniste ou Druide, 60-90 po par heure).
+- Un parcours de donjon peut maintenant afficher plusieurs classes.
+
 ## 2.3.4
 
 English:
